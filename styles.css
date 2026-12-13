@@ -40,3 +40,5 @@
 .cheatsheet-panel th{background:#f2f3ef;font-weight:700}
 .cheatsheet-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;word-break:break-word}
 @media(min-width:1180px){body.cheatsheet-open .shell{padding-right:486px}}
+/* Period badges (before / after the midterm) on chapter cards, chapter pages and the legend above the grid. */
+.period-tag{align-self:flex-start;margin-top:10px}.page-heading .period-tag{margin-top:12px}.period-legend{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin:-6px 0 16px;font-size:11px;color:var(--muted)}.period-legend .period-tag{margin:0 6px 0 0}

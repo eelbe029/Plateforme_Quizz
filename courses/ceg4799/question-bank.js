@@ -38,6 +38,29 @@ window.COURSES.ceg4799 = {
     "mc": null,
     "minutes": 60
   },
+  "periods": {
+    "avant": {
+      "label": {
+        "fr": "Avant la mi-session",
+        "en": "Before midterm"
+      },
+      "note": {
+        "fr": "Ajouté le 20 octobre 2026",
+        "en": "Added on October 20, 2026"
+      }
+    },
+    "apres": {
+      "label": {
+        "fr": "Après la mi-session",
+        "en": "After midterm"
+      },
+      "note": {
+        "fr": "Ajouté le 13 décembre 2026",
+        "en": "Added on December 13, 2026"
+      },
+      "highlight": true
+    }
+  },
   "cheatSheet": {
     "title": "Aide-mémoire et annexe",
     "note": "Fournis avec l'examen de préparation du 7 décembre, tels quels. Formules seulement — aucune réponse n'est donnée.",
@@ -388,6 +411,7 @@ window.COURSES.ceg4799 = {
     "quiz1": {
       "title": "Politiques, mécanismes et posture de sécurité",
       "label": "Quiz 1 · Cours 1",
+      "period": "avant",
       "questions": [
         {
           "id": "ceg4799_quiz1_q01",
@@ -834,6 +858,7 @@ window.COURSES.ceg4799 = {
     "quiz2": {
       "title": "Authentification et contrôle d'accès (diapositives 1 à 29)",
       "label": "Quiz 2 · Chapitre 2",
+      "period": "avant",
       "questions": [
         {
           "id": "ceg4799_quiz2_q01",
@@ -1360,6 +1385,7 @@ window.COURSES.ceg4799 = {
     "quiz3": {
       "title": "Programmes privilégiés et Set-UID (diapositives 30 à 70)",
       "label": "Quiz 3 · Chapitre 2",
+      "period": "avant",
       "questions": [
         {
           "id": "ceg4799_quiz3_q01",
@@ -2146,6 +2172,7 @@ window.COURSES.ceg4799 = {
     "quiz4": {
       "title": "Mener une attaque par débordement de tampon",
       "label": "Quiz 4 · Chapitre 4",
+      "period": "avant",
       "questions": [
         {
           "id": "ceg4799_quiz4_q01",
@@ -2932,6 +2959,7 @@ window.COURSES.ceg4799 = {
     "quiz6": {
       "title": "Chaînes de format, conditions de course et Dirty COW",
       "label": "Quiz 6 · Chapitres 6 à 8",
+      "period": "avant",
       "questions": [
         {
           "id": "ceg4799_quiz6_q01",
@@ -3643,6 +3671,7 @@ window.COURSES.ceg4799 = {
     "quiz7": {
       "title": "Sécurité réseau : reniflage, usurpation et défenses",
       "label": "Quiz 7 · Chapitre 7",
+      "period": "apres",
       "questions": [
         {
           "id": "ceg4799_quiz7_q01",
@@ -4429,6 +4458,7 @@ window.COURSES.ceg4799 = {
     "quiz8": {
       "title": "Sécurité Web : CSRF, XSS, injection SQL et détournement de clic",
       "label": "Quiz 8 · Chapitre 8",
+      "period": "apres",
       "questions": [
         {
           "id": "ceg4799_quiz8_q01",
@@ -5233,6 +5263,7 @@ window.COURSES.ceg4799 = {
     "examen": {
       "title": "Examen de préparation — Partie I (QCM)",
       "label": "Examen de préparation",
+      "period": "avant",
       "questions": [
         {
           "id": "ceg4799_examen_q01",
@@ -6343,6 +6374,7 @@ window.COURSES.ceg4799 = {
     "examen2": {
       "title": "Examen de préparation du 7 décembre — Partie I (QCM)",
       "label": "Examen de préparation · 7 décembre",
+      "period": "apres",
       "questions": [
         {
           "id": "ceg4799_examen2_q01",

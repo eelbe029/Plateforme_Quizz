@@ -105,6 +105,10 @@
   const labelFor = (key, courseKey = currentCourse) => chaptersOf(courseKey)[key]?.label || key;
   // Labels of untranslated courses stay as written instead of being partly translated.
   const labelHtml = (key, courseKey = currentCourse) => hasEnglish(courseKey) ? esc(labelFor(key, courseKey)) : txt(labelFor(key, courseKey));
+  // Optional period badge: a chapter's "period" names one of its course's "periods" (label, note, highlight).
+  const periodTagHtml = p => `<span class="tag period-tag${p.highlight ? " gold" : ""}"${p.note ? ` title="${esc(loc(p.note))}"` : ""}>${esc(loc(p.label))}</span>`;
+  const periodTag = (key, courseKey = currentCourse) => { const p = course(courseKey)?.periods?.[chaptersOf(courseKey)[key]?.period]; return p ? periodTagHtml(p) : ""; };
+  const periodLegend = (courseKey = currentCourse) => { const ps = Object.values(course(courseKey)?.periods || {}); return ps.length ? `<div class="period-legend">${ps.map(p => `<span>${periodTagHtml(p)}${p.note ? ` ${esc(loc(p.note))}` : ""}</span>`).join("")}</div>` : ""; };
   const typeLabel = q => q.type === "true_false" ? (language === "en" ? "True / False" : "Vrai / Faux") : (language === "en" ? "Multiple choice" : "Choix multiple");
   const difficultyLabel = d => (language === "en" ? {easy:"Easy",medium:"Medium",hard:"Hard"} : {easy:"Facile",medium:"Moyen",hard:"Difficile"})[d] || d;
   const sourceLabel = q => language === "en" ? q.source.replace("Chapitre ", "Chapter ") : q.source;
@@ -236,10 +240,11 @@
       </section>
       ${frenchOnlyNotice()}
       <div class="section-head"><div><h2>${en ? "Choose a" : "Choisis un"} ${esc(unitName())}</h2><p>${esc(sessionFormat())}</p></div><span class="tag green">${keys.length} ${esc(unitName(keys.length > 1))}</span></div>
+      ${periodLegend()}
       <section class="chapter-grid">${keys.map(key=>{
         const qs=c.chapters[key].questions, hs=history.filter(h=>h.chapter===key).sort((a,b)=>b.completedAt.localeCompare(a.completedAt));
         const last=hs[0], best=hs.length?Math.max(...hs.map(h=>h.percent)):null;
-        return `<button class="chapter-card" data-chapter="${esc(key)}"><div class="chapter-top"><span class="chapter-number">${labelHtml(key)}</span><span class="count-pill">${qs.length} questions</span></div><h3>${txt(titleFor(key))}</h3><p class="sub">${[[qs.filter(q=>q.type==="true_false").length,"V/F"],[qs.filter(q=>q.type==="multiple_choice").length,"QCM"]].filter(([n])=>n).map(([n,t])=>`${n} ${t}`).join(" · ")} dans la banque</p><span class="card-spacer"></span><div class="card-stats"><span>Dernier <strong>${last?`${last.percent}%`:"—"}</strong></span><span>Meilleur <strong>${best===null?"—":`${best}%`}</strong></span></div></button>`;
+        return `<button class="chapter-card" data-chapter="${esc(key)}"><div class="chapter-top"><span class="chapter-number">${labelHtml(key)}</span><span class="count-pill">${qs.length} questions</span></div><h3>${txt(titleFor(key))}</h3><p class="sub">${[[qs.filter(q=>q.type==="true_false").length,"V/F"],[qs.filter(q=>q.type==="multiple_choice").length,"QCM"]].filter(([n])=>n).map(([n,t])=>`${n} ${t}`).join(" · ")} dans la banque</p>${periodTag(key)}<span class="card-spacer"></span><div class="card-stats"><span>Dernier <strong>${last?`${last.percent}%`:"—"}</strong></span><span>Meilleur <strong>${best===null?"—":`${best}%`}</strong></span></div></button>`;
       }).join("")}</section>
       <div class="notice"><strong>À propos du contenu :</strong> les questions vivent dans <code>courses/${esc(currentCourse)}/</code>; d'autres questions pourront y être ajoutées sans changer l'application.</div>
       ${history.length?`<section class="history-card panel"><h3>Sessions récentes</h3>${history.slice().reverse().slice(0,5).map(h=>`<div class="history-row">${txt(titleFor(h.chapter))}<span>${new Date(h.completedAt).toLocaleString(language==="en"?"en-CA":"fr-CA",{dateStyle:"medium",timeStyle:"short"})}</span><strong>${h.points??h.correct}/${h.maxPoints??h.total} pts · ${h.percent}%</strong></div>`).join("")}</section>`:""}
@@ -255,7 +260,7 @@
     const last=history[0], best=history.length?Math.max(...history.map(h=>h.percent)):null;
     const counts=sessionCounts(), en=language==="en";
     app.innerHTML=`<button class="back-link" id="back-home">← ${en?"All":"Tous les"} ${esc(unitName(true))}</button>
-      <div class="page-heading"><div class="eyebrow">${esc(course().code)} · ${labelHtml(currentChapter)}</div><h1>${txt(titleFor(currentChapter))}</h1><p>${en?"Choose how you want to practice.":"Choisis comment tu veux t'entraîner."} ${esc(sessionFormat())}</p></div>
+      <div class="page-heading"><div class="eyebrow">${esc(course().code)} · ${labelHtml(currentChapter)}</div>${periodTag(currentChapter)}<h1>${txt(titleFor(currentChapter))}</h1><p>${en?"Choose how you want to practice.":"Choisis comment tu veux t'entraîner."} ${esc(sessionFormat())}</p></div>
       ${frenchOnlyNotice()}
       <div class="setup-layout"><section class="setup-card panel"><h2>Choisis un mode</h2><p>Le mode révision affiche une correction après chaque réponse. Le mode examen garde les réponses pour la fin.</p>
         <div class="mode-grid">
