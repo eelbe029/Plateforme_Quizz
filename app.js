@@ -314,13 +314,59 @@
     return `<div class="feedback-box ${ok?"correct":"incorrect"}"><div class="feedback-title">${ok?"Bonne réponse":"À revoir"} · Réponse correcte : ${txt(correctText(q))}</div><p>${answer}</p><p><strong>Concept :</strong> ${txt(q.concept)} · <strong>Source :</strong> ${txt(sourceLabel(q))}</p><p><strong>À retenir :</strong> reformule la règle avec tes mots et applique-la à un exemple différent.</p></div>`;
   }
   const codeBlock = q => q.code ? `<pre class="question-code" translate="no"><code>${esc(q.code)}</code></pre>` : "";
+  // Figure printed with the question (table, diagram); the alt text describes it for screen readers.
+  const figureBlock = q => q.figure ? `<figure class="question-figure" translate="no"><img src="${esc(q.figure.src)}" alt="${esc(q.figure.alt || "")}"></figure>` : "";
+
+  // Cheat sheet handed out with an exam. It lives outside #app so it stays open, scrolled where
+  // the student left it, while the question re-renders on every click.
+  let cheatSheetOpen = false;
+  const cheatSheetFor = () => session ? chaptersOf(session.course)[session.chapter]?.cheatSheet : null;
+  function cheatSheetHtml(sheet) {
+    const section = sec => {
+      const body = sec.table
+        ? `<table><thead><tr>${sec.table.headers.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${sec.table.rows.map(r => `<tr>${r.map((c, i) => `<td${i === 0 ? ' class="cheatsheet-code"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+        : `<ul>${sec.items.map(item => `<li>${esc(item)}</li>`).join("")}</ul>`;
+      return `<section><h3>${esc(sec.title)}</h3>${body}</section>`;
+    };
+    return `<div class="cheatsheet-head"><h2>${esc(sheet.title)}</h2><button class="button button-quiet" type="button" data-cheatsheet-close>${language === "en" ? "Close" : "Fermer"}</button></div>
+      ${sheet.note ? `<p class="cheatsheet-note">${esc(sheet.note)}</p>` : ""}${sheet.sections.map(section).join("")}`;
+  }
+  function syncCheatSheet() {
+    const sheet = view === "quiz" ? cheatSheetFor() : null;
+    let panel = document.getElementById("cheatsheet-panel");
+    if (!sheet) { panel?.remove(); cheatSheetOpen = false; document.body.classList.remove("cheatsheet-open"); return; }
+    const key = `${session.id}:${language}`;
+    if (!panel || panel.dataset.key !== key) {
+      panel?.remove();
+      panel = document.createElement("aside");
+      panel.id = "cheatsheet-panel";
+      panel.className = "cheatsheet-panel";
+      panel.dataset.key = key;
+      panel.tabIndex = -1;
+      panel.setAttribute("translate", "no");
+      panel.setAttribute("aria-label", sheet.title);
+      panel.innerHTML = cheatSheetHtml(sheet);
+      panel.querySelector("[data-cheatsheet-close]").addEventListener("click", () => toggleCheatSheet(false));
+      document.body.appendChild(panel);
+    }
+    panel.hidden = !cheatSheetOpen;
+    document.body.classList.toggle("cheatsheet-open", cheatSheetOpen);
+    const button = document.getElementById("cheatsheet-button");
+    if (button) { button.setAttribute("aria-expanded", String(cheatSheetOpen)); button.classList.toggle("is-active", cheatSheetOpen); }
+  }
+  function toggleCheatSheet(open = !cheatSheetOpen) {
+    cheatSheetOpen = open;
+    syncCheatSheet();
+    if (open) document.getElementById("cheatsheet-panel")?.focus();
+    else document.getElementById("cheatsheet-button")?.focus();
+  }
   function renderQuiz() {
     const q=selectedQuestion(); if(!q){finishSession();return;}
     const rows=optionRows(q), type=q.type==="true_false"?"Vrai / Faux":"Choix multiple";
-    app.innerHTML=`<div class="quiz-top"><span class="quiz-chapter">${labelHtml(session.chapter, session.course)} · ${txt(titleFor(session.chapter, session.course))} <span class="tag ${session.mode==="exam"?"gold":"green"}">${session.mode==="exam"?"Mode examen":"Mode révision"}</span></span><div style="display:flex;align-items:center;gap:16px"><span class="quiz-counter" id="timer"></span><span class="quiz-counter">${currentIndex+1} <span style="color:#96a09c">/ ${questionTotal()}</span></span></div></div>
+    app.innerHTML=`<div class="quiz-top"><span class="quiz-chapter">${labelHtml(session.chapter, session.course)} · ${txt(titleFor(session.chapter, session.course))} <span class="tag ${session.mode==="exam"?"gold":"green"}">${session.mode==="exam"?"Mode examen":"Mode révision"}</span></span><div style="display:flex;align-items:center;gap:16px">${cheatSheetFor()?`<button class="button button-secondary cheatsheet-toggle" id="cheatsheet-button" type="button" aria-controls="cheatsheet-panel" aria-expanded="${cheatSheetOpen}">${language==="en"?"Cheat sheet":"Aide-mémoire"}</button>`:""}<span class="quiz-counter" id="timer"></span><span class="quiz-counter">${currentIndex+1} <span style="color:#96a09c">/ ${questionTotal()}</span></span></div></div>
       <div class="progress-track"><div class="progress-fill" style="width:${((currentIndex+(q.locked?1:0))/questionTotal())*100}%"></div></div>
       <section class="question-card panel"><div class="question-meta"><span class="tag">${type}</span>${q.difficulty?`<span class="tag gold">${difficultyLabel(q.difficulty)}</span>`:""}<span class="tag green" translate="no">${esc(q.concept)}</span></div>
-        <h2 translate="no">${esc(q.question)}</h2>${codeBlock(q)}
+        <h2 translate="no">${esc(q.question)}</h2>${figureBlock(q)}${codeBlock(q)}
         <div class="answers">${rows.map((o,i)=>{
           const corrected=q.locked&&session.mode==="review";
           const state=corrected?(o.isCorrect?"is-correct":q.selected===o.id?"is-wrong":""):(q.selected===o.id?"selected":"");
@@ -336,6 +382,8 @@
     document.getElementById("skip-button")?.addEventListener("click",()=>skipQuestion(q));
     document.getElementById("validate-button")?.addEventListener("click",()=>validateAnswer(q));
     document.getElementById("continue-button")?.addEventListener("click",advance);
+    document.getElementById("cheatsheet-button")?.addEventListener("click",()=>toggleCheatSheet());
+    syncCheatSheet();
     localizeRenderedUi();
     if(timerInterval) clearInterval(timerInterval);
     const updateTimer=()=>{
@@ -373,7 +421,7 @@
     const body=q.type==="multiple_choice"
       ?`<div class="review-options">${q.options.map((o,i)=>`<div class="review-option"><div class="review-option-text ${o.isCorrect?"is-correct":answered(q)&&q.selected===o.id?"is-wrong":""}"><span class="answer-marker">${String.fromCharCode(65+i)}</span>${txt(o.text)}</div>${answerCorrection(q,o,"Distracteur")}</div>`).join("")}</div>`
       :`<p><strong>Explication :</strong> ${txt(q.explanation)}</p>`;
-    return `<article class="wrong-card"><h4>${index+1}. ${txt(q.question)}</h4>${codeBlock(q)}<p><strong>Ton choix :</strong> ${answered(q)?txt(selected):selected} ${q.hintUsed?"· indice utilisé":""}</p><p><strong>Réponse :</strong> ${txt(correct)}</p>${body}<p><strong>Concept :</strong> ${txt(q.concept)}${q.difficulty?` · <strong>Niveau :</strong> ${difficultyLabel(q.difficulty)}`:""}</p><p><strong>Source :</strong> ${txt(sourceLabel(q))}</p></article>`;
+    return `<article class="wrong-card"><h4>${index+1}. ${txt(q.question)}</h4>${figureBlock(q)}${codeBlock(q)}<p><strong>Ton choix :</strong> ${answered(q)?txt(selected):selected} ${q.hintUsed?"· indice utilisé":""}</p><p><strong>Réponse :</strong> ${txt(correct)}</p>${body}<p><strong>Concept :</strong> ${txt(q.concept)}${q.difficulty?` · <strong>Niveau :</strong> ${difficultyLabel(q.difficulty)}`:""}</p><p><strong>Source :</strong> ${txt(sourceLabel(q))}</p></article>`;
   }
   function renderResults() {
     const total=questionTotal(), correct=scoreOf(session), possible=pointsPossible(session), correctCount=session.questions.filter(q=>q.isCorrect).length, missed=wrongQuestions(session), tf=session.questions.filter(q=>q.type==="true_false"), mc=session.questions.filter(q=>q.type==="multiple_choice");
@@ -416,6 +464,7 @@
     if(view!=="quiz"&&timerInterval){clearInterval(timerInterval);timerInterval=null;}
     if(!course()&&view!=="courses")view="courses";
     if(view==="courses")renderCourses(); else if(view==="home")renderHome(); else if(view==="setup")renderSetup(); else if(view==="quiz")renderQuiz(); else renderResults();
+    syncCheatSheet();
     document.getElementById("home-button").onclick=()=>{if(view==="quiz"&&!session?.completed){const prompt=language==="en"?"Leave this session? The incomplete attempt will not be added to your history.":"Quitter la séance? La tentative incomplète ne sera pas ajoutée à l'historique.";if(!confirm(prompt))return;}view="courses";render();};
   }
   document.getElementById("language-toggle").addEventListener("click",()=>{
@@ -425,6 +474,8 @@
     render();
   });
   document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&cheatSheetOpen){toggleCheatSheet(false);return;}
+    if(e.target.closest?.("#cheatsheet-panel"))return;
     if(view!=="quiz"||!session||selectedQuestion()?.locked)return;
     if(e.key==="Enter" && selectedQuestion()?.selected!==null)validateAnswer(selectedQuestion());
     if(e.key.toLowerCase()==="h")showHint(selectedQuestion());

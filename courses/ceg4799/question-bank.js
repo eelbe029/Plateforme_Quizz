@@ -1,6 +1,7 @@
 /*
  * CEG 4799 / CSI 4539 — questions extraites des corrigés Quiz1-Sol à Quiz6-Sol et de Quiz4 (PDF),
- * du tutorat 1 (TUT01, exercices 1 et 3) et de l'examen de préparation (partie I).
+ * du tutorat 1 (TUT01, exercices 1 et 3), de l'examen de préparation (partie I) et de l'examen
+ * de préparation du 7 décembre (partie I, avec ses figures et son aide-mémoire).
  * Français seulement pour l'instant. Chaque question : énoncé, extrait de code facultatif,
  * quatre choix (texte et explication facultative), index de la bonne réponse, explication,
  * concept et source.
@@ -25,7 +26,7 @@ window.COURSES.ceg4799 = {
     ]
   },
   "intro": {
-    "fr": "Quiz à choix multiples tirés des corrigés du cours, du tutorat 1 et de l'examen de préparation : politiques et posture de sécurité, authentification et contrôle d'accès, programmes privilégiés, débordement de tampon, retour à la libc, chaînes de format, conditions de course et Dirty COW."
+    "fr": "Quiz à choix multiples tirés des corrigés du cours, du tutorat 1 et des deux examens de préparation : politiques et posture de sécurité, authentification et contrôle d'accès, programmes privilégiés, débordement de tampon, retour à la libc, chaînes de format, conditions de course, Dirty COW, sécurité Web et sécurité des réseaux."
   },
   "timerNote": {
     "fr": "Simulation chronométrée : 60 minutes.",
@@ -4538,6 +4539,1734 @@ window.COURSES.ceg4799 = {
           "explanation": "La copie sur écriture : une page partagée en lecture est copiée au premier accès en écriture.",
           "concept": "Chaîne de format, condition de course et Dirty COW",
           "source": "Examen de préparation, question 50"
+        }
+      ]
+    },
+    "examen2": {
+      "title": "Examen de préparation du 7 décembre — Partie I (QCM)",
+      "label": "Examen de préparation · 7 décembre",
+      "cheatSheet": {
+        "title": "Aide-mémoire et annexe",
+        "note": "Fournis avec l'examen de préparation. Formules seulement — aucune réponse n'est donnée.",
+        "sections": [
+          {
+            "title": "Risque",
+            "items": [
+              "risque = probabilité × impact"
+            ]
+          },
+          {
+            "title": "Permissions UNIX",
+            "items": [
+              "r = 4, w = 2, x = 1 ; valeur octale = propriétaire | groupe | autres (ex. rwx r-x --- = 750)",
+              "nouveau fichier = 666 privé des bits du umask ; nouveau répertoire = 777 privé des bits du umask",
+              "bits spéciaux : Set-UID = 4000, Set-GID = 2000, collant = 1000"
+            ]
+          },
+          {
+            "title": "Identités d'un processus",
+            "items": [
+              "RUID = UID de l'utilisateur qui lance ; EUID = UID du propriétaire si le bit Set-UID est posé, sinon RUID",
+              "le noyau contrôle les accès avec l'EUID"
+            ]
+          },
+          {
+            "title": "Tailles et dénombrements",
+            "items": [
+              "n bits → 2ⁿ valeurs ; nombre de chiffres hexadécimaux = nombre de bits ÷ 4 ; 1 octet = 8 bits",
+              "propagation à facteur k : nouveaux à la génération n = kⁿ ; total des générations 1 à n = k + k² + … + kⁿ"
+            ]
+          },
+          {
+            "title": "Mémoire et pile (x86, 32 bits)",
+            "items": [
+              "petit-boutiste : l'octet de poids faible est rangé à l'adresse la plus basse (0x12345678 → 78 56 34 12)",
+              "cadre d'appel : variables locales sous %ebp ; %ebp sauvegardé à $ebp ; adresse de retour à $ebp + 4 ; premier argument à $ebp + 8",
+              "distance entre deux adresses = différence de leurs valeurs hexadécimales (ex. 0x40 − 0x10 = 0x30 = 48)"
+            ]
+          },
+          {
+            "title": "printf",
+            "items": [
+              "%n range, dans l'entier dont l'adresse est fournie, le nombre de caractères déjà affichés",
+              "%.Nd affiche l'entier sur au moins N chiffres (complété par des zéros)"
+            ]
+          },
+          {
+            "title": "Web",
+            "items": [
+              "origine = protocole + hôte + port (ports par défaut : http 80, https 443)",
+              "entités HTML : < → &lt; > → &gt; \" → &quot; & → &amp;"
+            ]
+          },
+          {
+            "title": "Réseaux",
+            "items": [
+              "préfixe /p : nombre d'adresses = 2^(32 − p) ; hôtes utilisables = 2^(32 − p) − 2",
+              "fragmentation IP : position en octets = champ offset × 8",
+              "TCP : accusé de réception = numéro de séquence reçu + nombre d'octets reçus (SYN et FIN comptent pour 1)"
+            ]
+          },
+          {
+            "title": "Annexe — Fichiers de comptes",
+            "table": {
+              "headers": [
+                "Élément",
+                "Syntaxe"
+              ],
+              "rows": [
+                [
+                  "/etc/passwd",
+                  "nom:x:UID:GID:commentaire:répertoire:interpréteur"
+                ],
+                [
+                  "/etc/shadow (champ 2)",
+                  "$id$sel$condensé — id : 6 = SHA-512, y = yescrypt — ! ou * : pas de connexion"
+                ],
+                [
+                  "ls -l",
+                  "type + rwx propriétaire + rwx groupe + rwx autres — « + » final : ACL — « s » : Set-UID"
+                ]
+              ]
+            }
+          },
+          {
+            "title": "Annexe — Commandes de permissions et de privilèges",
+            "table": {
+              "headers": [
+                "Commande",
+                "Rôle"
+              ],
+              "rows": [
+                [
+                  "chmod 640 f   chmod u=rw,g=r,o= f",
+                  "fixer les permissions (octal ou symbolique)"
+                ],
+                [
+                  "chmod u+s f   chown root f",
+                  "poser le bit Set-UID ; changer le propriétaire"
+                ],
+                [
+                  "umask 027",
+                  "bits retirés aux fichiers et répertoires créés"
+                ],
+                [
+                  "getfacl f   setfacl -m u:nom:r f",
+                  "lire ou modifier une ACL"
+                ],
+                [
+                  "setcap cap_x+ep f   getcap f",
+                  "accorder ou afficher une capacité POSIX"
+                ],
+                [
+                  "%groupe ALL=(ALL) NOPASSWD: /chemin/cmd",
+                  "règle de /etc/sudoers"
+                ]
+              ]
+            }
+          },
+          {
+            "title": "Annexe — Capacités POSIX",
+            "table": {
+              "headers": [
+                "Capacité",
+                "Pouvoir accordé"
+              ],
+              "rows": [
+                [
+                  "CAP_NET_BIND_SERVICE",
+                  "écouter sur un port inférieur à 1024"
+                ],
+                [
+                  "CAP_NET_RAW",
+                  "ouvrir un socket brut"
+                ],
+                [
+                  "CAP_SYS_TIME",
+                  "régler l'horloge du système"
+                ],
+                [
+                  "CAP_CHOWN",
+                  "changer le propriétaire d'un fichier"
+                ]
+              ]
+            }
+          },
+          {
+            "title": "Annexe — Appels système",
+            "table": {
+              "headers": [
+                "Appel",
+                "Rôle"
+              ],
+              "rows": [
+                [
+                  "getuid()   geteuid()",
+                  "lire le RUID ; lire l'EUID"
+                ],
+                [
+                  "seteuid(uid)",
+                  "changer l'EUID seulement (réversible si l'UID sauvegardé le permet)"
+                ],
+                [
+                  "setuid(uid)",
+                  "exécuté en root : change RUID, EUID et UID sauvegardé (définitif)"
+                ],
+                [
+                  "execve(chemin, argv, envp)",
+                  "exécuter un programme avec l'environnement fourni"
+                ],
+                [
+                  "open(chemin, drapeaux)   close(fd)",
+                  "ouvrir un fichier ; fermer un descripteur"
+                ]
+              ]
+            }
+          },
+          {
+            "title": "Annexe — Protections de la mémoire",
+            "table": {
+              "headers": [
+                "Protection",
+                "Effet"
+              ],
+              "rows": [
+                [
+                  "ASLR",
+                  "les adresses de la pile, du tas et des bibliothèques changent à chaque exécution"
+                ],
+                [
+                  "pile non exécutable (bit NX)",
+                  "aucune instruction placée sur la pile ne peut s'exécuter"
+                ],
+                [
+                  "canari de pile",
+                  "valeur placée avant l'adresse de retour et vérifiée à la sortie de la fonction"
+                ]
+              ]
+            }
+          },
+          {
+            "title": "Annexe — Débogueur gdb",
+            "table": {
+              "headers": [
+                "Commande",
+                "Rôle"
+              ],
+              "rows": [
+                [
+                  "p &variable   p $ebp",
+                  "afficher l'adresse d'une variable ; la valeur du registre %ebp"
+                ],
+                [
+                  "info frame",
+                  "décrire le cadre d'appel courant (saved eip = adresse de retour)"
+                ]
+              ]
+            }
+          },
+          {
+            "title": "Annexe — Fonctions C et appels système (fichiers, mémoire)",
+            "table": {
+              "headers": [
+                "Appel",
+                "Rôle"
+              ],
+              "rows": [
+                [
+                  "printf(\"%d %s %x\", …)",
+                  "affichage : entier, chaîne, hexadécimal"
+                ],
+                [
+                  "access(chemin, mode)",
+                  "tester un droit d'accès avec l'identité réelle (RUID)"
+                ],
+                [
+                  "open(chemin, O_CREAT | O_EXCL | O_WRONLY, mode)",
+                  "créer le fichier ; échoue s'il existe déjà (atomique)"
+                ],
+                [
+                  "mmap(…, MAP_PRIVATE, f, 0)",
+                  "mappage privé : une écriture va dans une copie (copie sur écriture)"
+                ],
+                [
+                  "mmap(…, MAP_SHARED, f, 0)",
+                  "mappage partagé : une écriture est reportée dans le fichier"
+                ]
+              ]
+            }
+          },
+          {
+            "title": "Annexe — En-têtes HTTP",
+            "table": {
+              "headers": [
+                "En-tête",
+                "Rôle"
+              ],
+              "rows": [
+                [
+                  "Set-Cookie: nom=valeur; SameSite=Strict|Lax; Secure; HttpOnly",
+                  "le serveur dépose un témoin"
+                ],
+                [
+                  "Cookie: nom=valeur",
+                  "le navigateur renvoie le témoin"
+                ],
+                [
+                  "Referer   Origin",
+                  "page ou origine d'où part la requête"
+                ],
+                [
+                  "Access-Control-Allow-Origin: origine",
+                  "CORS : origine autorisée à lire la réponse"
+                ],
+                [
+                  "Content-Security-Policy: default-src … ; script-src … 'nonce-…' ; frame-ancestors …",
+                  "sources autorisées ; parents autorisés à encadrer la page"
+                ],
+                [
+                  "X-Frame-Options: DENY | SAMEORIGIN",
+                  "anti-encadrement (ancien en-tête)"
+                ]
+              ]
+            }
+          },
+          {
+            "title": "Annexe — SQL et mysqli (PHP)",
+            "table": {
+              "headers": [
+                "Syntaxe",
+                "Rôle"
+              ],
+              "rows": [
+                [
+                  "SELECT col FROM table WHERE condition",
+                  "lire des lignes"
+                ],
+                [
+                  "UPDATE table SET col=valeur WHERE condition",
+                  "modifier des lignes"
+                ],
+                [
+                  "#   -- (suivi d'un espace)   /* … */",
+                  "commentaires"
+                ],
+                [
+                  "$stmt = $conn->prepare(\"… WHERE a = ? AND b = ?\")",
+                  "instruction préparée : le code d'abord"
+                ],
+                [
+                  "$stmt->bind_param(\"ss\", $a, $b)   $stmt->execute()",
+                  "liaison des valeurs (s = chaîne, i = entier) ; exécution"
+                ]
+              ]
+            }
+          },
+          {
+            "title": "Annexe — SPARK / Ada",
+            "table": {
+              "headers": [
+                "Syntaxe",
+                "Signification"
+              ],
+              "rows": [
+                [
+                  "S'Length   S'Range   S (I)",
+                  "longueur, intervalle des indices, caractère d'indice I"
+                ],
+                [
+                  "C in 'A'..'Z' | '0'..'9'",
+                  "appartenance à un ensemble de caractères"
+                ],
+                [
+                  "for all I in S'Range => P (S (I))",
+                  "quantificateur universel"
+                ],
+                [
+                  "with Post => …   with Global => null",
+                  "postcondition ; aucune variable globale utilisée"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "ceg4799_examen2_q01",
+          "question": "Complétez la ligne SameSite=Lax du tableau : le témoin est-il joint dans les cas (a), (b) et (c) ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q01.png",
+            "alt": "Tableau : témoin joint ou non à une requête intersite selon SameSite. Strict : non joint pour (a) lien suivi en GET, (b) formulaire POST auto-soumis d'un site tiers et (c) image chargée par un site tiers. Lax : trois cases à compléter. Sans attribut SameSite : joint dans les trois cas."
+          },
+          "options": [
+            {
+              "text": "(a) joint, (b) non joint, (c) non joint"
+            },
+            {
+              "text": "(a) non joint, (b) joint, (c) joint"
+            },
+            {
+              "text": "(a) joint, (b) joint, (c) non joint"
+            },
+            {
+              "text": "(a) non joint, (b) non joint, (c) joint"
+            }
+          ],
+          "answer": 0,
+          "explanation": "Avec Lax, le témoin accompagne une navigation de premier niveau en GET, comme un lien suivi (a). Il n'est pas joint à un formulaire POST intersite (b) ni à une sous-ressource, comme une image, chargée par un site tiers (c).",
+          "concept": "Sécurité Web",
+          "source": "Examen de préparation du 7 décembre, question 1"
+        },
+        {
+          "id": "ceg4799_examen2_q02",
+          "question": "Le serveur bank99 ajoute à chacune de ses réponses l'en-tête indiqué en haut de la figure. Quel script pourra lire la réponse qu'il reçoit ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q02.png",
+            "alt": "Diagramme de séquence. Chaque réponse de bank99 porte Access-Control-Allow-Origin: http://www.bank32.com. (1) le script de la page de bank32 envoie une requête Ajax au serveur bank99; (2) réponse avec l'en-tête; (3) le script de la page d'attacker32 envoie une requête Ajax; (4) réponse avec le même en-tête."
+          },
+          "options": [
+            {
+              "text": "seulement celui d'attacker32 (étape 4) ; bank32 est déjà de la même origine que bank99"
+            },
+            {
+              "text": "seulement celui de bank32 (étape 2) ; le navigateur bloque la lecture à l'étape 4"
+            },
+            {
+              "text": "les deux scripts : l'en-tête ouvre la lecture à toutes les origines sans distinction"
+            },
+            {
+              "text": "aucun des deux : seule une origine identique à celle de bank99 peut lire la réponse"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Access-Control-Allow-Origin ne nomme que http://www.bank32.com : le navigateur laisse le script de bank32 lire la réponse (étape 2) et bloque la lecture pour attacker32 (étape 4), même si la requête est bien partie.",
+          "concept": "Sécurité Web",
+          "source": "Examen de préparation du 7 décembre, question 2"
+        },
+        {
+          "id": "ceg4799_examen2_q03",
+          "question": "Dans la figure, la page parent P contient trois cadres. Parmi les six lectures suivantes, combien la politique de même origine autorise-t-elle ? P lit A, P lit B, P lit C, A lit B, A lit C, C lit A",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q03.png",
+            "alt": "Page parent P, origine attacker32, contenant trois cadres : cadre A (origine attacker32, « secret »), cadre B (origine attacker32, « secret ») et cadre C (origine bank32, « secret »)."
+          },
+          "options": [
+            {
+              "text": "4 lectures : P lit A, P lit B, P lit C et A lit B"
+            },
+            {
+              "text": "2 lectures : P lit A et P lit B"
+            },
+            {
+              "text": "3 lectures : P lit A, P lit B et A lit B"
+            },
+            {
+              "text": "6 lectures : un parent et ses cadres se lisent tous"
+            }
+          ],
+          "answer": 2,
+          "explanation": "Origine = protocole + hôte + port. P, A et B partagent l'origine attacker32 : P lit A, P lit B et A lit B sont permis. C est de l'origine bank32 : P lit C, A lit C et C lit A sont bloqués.",
+          "concept": "Sécurité Web",
+          "source": "Examen de préparation du 7 décembre, question 3"
+        },
+        {
+          "id": "ceg4799_examen2_q04",
+          "question": "On exécute la requête ci-dessous sur la table employee de la figure. Combien de lignes retourne-t-elle ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q04.png",
+            "alt": "Table employee (base dbtest), colonnes ID, Name, EID, Salary, Password : 1 Alice EID5000 80000 paswd123; 2 Bob EID5001 82000 paswd456; 3 Charlie EID5002 75000 paswd789; 4 Dana EID5003 91000 paswd321; 5 Eve EID5004 68000 paswd654."
+          },
+          "code": "SELECT Name FROM employee WHERE Salary > 80000;",
+          "options": [
+            {
+              "text": "1 ligne : Dana seulement"
+            },
+            {
+              "text": "5 lignes : toute la table"
+            },
+            {
+              "text": "3 lignes : Alice, Bob et Dana"
+            },
+            {
+              "text": "2 lignes : Bob et Dana"
+            }
+          ],
+          "answer": 3,
+          "explanation": "Le salaire doit être strictement supérieur à 80000 : Bob (82000) et Dana (91000). Alice (80000) est exclue, car > n'inclut pas l'égalité.",
+          "concept": "Sécurité Web",
+          "source": "Examen de préparation du 7 décembre, question 4"
+        },
+        {
+          "id": "ceg4799_examen2_q05",
+          "question": "Le diagramme résume une attaque CSRF. Pourquoi la banque exécute-t-elle l'action demandée à l'étape 4 ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q05.png",
+            "alt": "Diagramme CSRF entre la banque, le navigateur de la victime et le site piégé : (1) connexion, session active; (2) visite de la page piégée; (3) la page déclenche une requête; (4) requête forgée vers la banque; (5) « c'est bien elle », action exécutée."
+          },
+          "options": [
+            {
+              "text": "l'attaquant a deviné le mot de passe de la victime avant la visite de l'étape 2 et s'est connecté"
+            },
+            {
+              "text": "l'attaquant a volé le témoin de session à l'étape 3 et le rejoue lui-même"
+            },
+            {
+              "text": "le navigateur joint le témoin de session à la requête forgée, comme à toute requête"
+            },
+            {
+              "text": "le site piégé a lu la page de la banque à l'étape 3 pour en copier le contenu"
+            }
+          ],
+          "answer": 2,
+          "explanation": "La requête forgée part du navigateur de la victime, qui y joint son témoin de session comme à toute requête vers la banque. La banque croit donc que c'est la victime; l'attaquant ne voit ni ne vole jamais le témoin.",
+          "concept": "Sécurité Web",
+          "source": "Examen de préparation du 7 décembre, question 5"
+        },
+        {
+          "id": "ceg4799_examen2_q06",
+          "question": "Le validateur SPARK du cours est reproduit ci-dessous. Parmi les quatre chaînes suivantes, combien sont valides ? \"Alice2026\" \"bob_smith\" \"\" (vide) \"ABCDEFGHIJKLMNOPQ\" (17 lettres)",
+          "code": "Max : constant := 16;\n\nfunction Est_Permis (C : Character) return Boolean is\n   (C in 'A'..'Z' | 'a'..'z' | '0'..'9');\n\nfunction Est_Valide (S : String) return Boolean is\n   (S'Length in 1 .. Max and then\n    (for all I in S'Range => Est_Permis (S (I))));",
+          "options": [
+            {
+              "text": "2 chaînes : \"Alice2026\" et \"bob_smith\""
+            },
+            {
+              "text": "2 chaînes : \"Alice2026\" et la chaîne de 17 lettres"
+            },
+            {
+              "text": "3 chaînes : toutes sauf la chaîne vide"
+            },
+            {
+              "text": "1 chaîne : \"Alice2026\""
+            }
+          ],
+          "answer": 3,
+          "explanation": "Est_Valide exige une longueur de 1 à 16 et seulement des lettres et des chiffres. \"bob_smith\" contient « _ », la chaîne vide a une longueur 0 et la chaîne de 17 lettres dépasse Max : seule \"Alice2026\" est valide.",
+          "concept": "Sécurité Web",
+          "source": "Examen de préparation du 7 décembre, question 6"
+        },
+        {
+          "id": "ceg4799_examen2_q07",
+          "question": "Un script de la page d'origine indiquée dans la figure charge les quatre adresses du tableau. Laquelle a la MÊME origine que la page ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q07.png",
+            "alt": "Page d'origine http://www.bank32.com/a.html (port 80 par défaut). Adresses chargées : (1) http://www.bank32.com/compte/solde.html; (2) https://www.bank32.com/a.html; (3) http://bank32.com/a.html; (4) http://www.bank32.com:8080/a.html."
+          },
+          "options": [
+            {
+              "text": "l'adresse (4) : le protocole et l'hôte sont identiques, le port ne compte pas"
+            },
+            {
+              "text": "l'adresse (1) : seul le chemin change, protocole, hôte et port sont identiques"
+            },
+            {
+              "text": "l'adresse (3) : le domaine bank32.com est le même, avec ou sans le préfixe www"
+            },
+            {
+              "text": "l'adresse (2) : le nom d'hôte est identique, et c'est lui qui définit l'origine"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Origine = protocole + hôte + port. (1) ne change que le chemin. (2) change le protocole (https), (3) l'hôte (sans www) et (4) le port (8080 au lieu de 80).",
+          "concept": "Sécurité Web",
+          "source": "Examen de préparation du 7 décembre, question 7"
+        },
+        {
+          "id": "ceg4799_examen2_q08",
+          "question": "La page de www.bank32.com est servie avec l'en-tête Content-Security-Policy: frame-ancestors 'self'. Complétez les cases (X) et (Y) du tableau.",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q08.png",
+            "alt": "Tableau de la page encadrée de www.bank32.com selon sa politique et le parent. frame-ancestors * : affichée avec un parent www.attacker32.com et avec un parent www.bank32.com. frame-ancestors 'self' : (X) pour attacker32, (Y) pour bank32. frame-ancestors www.attacker32.com : affichée pour attacker32, refusée pour bank32."
+          },
+          "options": [
+            {
+              "text": "(X) affichée, (Y) affichée"
+            },
+            {
+              "text": "(X) refusée, (Y) refusée"
+            },
+            {
+              "text": "(X) affichée, (Y) refusée"
+            },
+            {
+              "text": "(X) refusée, (Y) affichée"
+            }
+          ],
+          "answer": 3,
+          "explanation": "frame-ancestors 'self' n'autorise comme parent que la même origine que la page : encadrée par www.attacker32.com, elle est refusée (X); encadrée par www.bank32.com, elle est affichée (Y).",
+          "concept": "Sécurité Web",
+          "source": "Examen de préparation du 7 décembre, question 8"
+        },
+        {
+          "id": "ceg4799_examen2_q09",
+          "question": "Dans Elgg, le jeton __elgg_token est l'empreinte MD5 de quatre éléments (secret du site, horodatage, identifiant de session, chaîne aléatoire). MD5 produit 128 bits. Combien de caractères hexadécimaux le jeton compte-t-il, et pourquoi l'attaquant ne peut-il pas le calculer ?",
+          "options": [
+            {
+              "text": "32 caractères ; il ignore le secret du site et l'identifiant de session"
+            },
+            {
+              "text": "64 caractères ; il ignore l'algorithme utilisé pour l'empreinte"
+            },
+            {
+              "text": "32 caractères ; il ignore l'horodatage, seul élément tenu secret"
+            },
+            {
+              "text": "16 caractères ; il ignore le secret du site et l'identifiant de session"
+            }
+          ],
+          "answer": 0,
+          "explanation": "128 bits ÷ 4 = 32 chiffres hexadécimaux. MD5 est connu de tous, et l'horodatage n'est pas secret; c'est le secret du site et l'identifiant de session de la victime qui empêchent l'attaquant de recalculer le jeton.",
+          "concept": "Sécurité Web",
+          "source": "Examen de préparation du 7 décembre, question 9"
+        },
+        {
+          "id": "ceg4799_examen2_q10",
+          "question": "Le ver XSS de la figure se propage : chaque profil contaminé contamine 3 nouveaux profils à la génération suivante. Combien de NOUVEAUX profils sont contaminés à la génération 3, et combien le sont au total (générations 1 à 3, sans compter Samy) ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q10.png",
+            "alt": "Arbre de propagation du ver : Samy (génération 0) contamine 3 profils (génération 1), qui en contaminent chacun 3 (9 à la génération 2); « génération 3 ? »."
+          },
+          "options": [
+            {
+              "text": "27 nouveaux profils, 39 au total"
+            },
+            {
+              "text": "27 nouveaux profils, 27 au total"
+            },
+            {
+              "text": "81 nouveaux profils, 120 au total"
+            },
+            {
+              "text": "9 nouveaux profils, 12 au total"
+            }
+          ],
+          "answer": 0,
+          "explanation": "Avec un facteur 3, la génération n compte 3ⁿ nouveaux profils : 3³ = 27 à la génération 3. Total des générations 1 à 3 : 3 + 9 + 27 = 39.",
+          "concept": "Sécurité Web",
+          "source": "Examen de préparation du 7 décembre, question 10"
+        },
+        {
+          "id": "ceg4799_examen2_q11",
+          "question": "Le diagramme montre les quatre étapes du témoin de session. Quels sont les en-têtes HTTP désignés par X (étape 2) et par Y (étape 4) ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q11.png",
+            "alt": "Diagramme entre le navigateur d'Alice et www.bank32.com : (1) connexion avec nom et mot de passe; (2) le serveur répond avec l'en-tête X : session=4f8a…; (3) le navigateur range le témoin; (4) le navigateur envoie l'en-tête Y : session=4f8a… à chaque requête; réponse « c'est Alice », page privée."
+          },
+          "options": [
+            {
+              "text": "X = Cookie, émis par le serveur ; Y = Set-Cookie, renvoyé par le navigateur"
+            },
+            {
+              "text": "X = Set-Cookie, émis par le serveur ; Y = Referer, renvoyé par le navigateur"
+            },
+            {
+              "text": "X = Set-Cookie, émis par le serveur ; Y = Cookie, renvoyé par le navigateur"
+            },
+            {
+              "text": "X = Origin, émis par le serveur ; Y = Cookie, renvoyé par le navigateur"
+            }
+          ],
+          "answer": 2,
+          "explanation": "À l'étape 2, le serveur dépose le témoin avec l'en-tête Set-Cookie; à l'étape 4, le navigateur le renvoie avec l'en-tête Cookie à chaque requête.",
+          "concept": "Sécurité Web",
+          "source": "Examen de préparation du 7 décembre, question 11"
+        },
+        {
+          "id": "ceg4799_examen2_q12",
+          "question": "La figure montre une instruction préparée. L'attaquant saisit de nouveau ' OR 1=1 # comme identifiant. Combien de lignes sont retournées, et pourquoi ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q12.png",
+            "alt": "L'application PHP envoie à MySQL, par le canal (1), le texte SELECT … WHERE eid= ? AND password= ?, puis, par le canal (2), valeur 1 = [saisie] et valeur 2 = [saisie]."
+          },
+          "options": [
+            {
+              "text": "5 lignes : la saisie est exécutée par la base dès son arrivée par le canal (2)"
+            },
+            {
+              "text": "0 ligne : la saisie voyage par le canal (2) et n'est comparée que comme une valeur"
+            },
+            {
+              "text": "0 ligne : la saisie est chiffrée avant d'être envoyée par le canal (1) vers la base MySQL"
+            },
+            {
+              "text": "5 lignes : la saisie est recopiée dans le texte de la requête du canal (1)"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Le texte de la requête (canal 1) est compilé d'abord; la saisie arrive ensuite par le canal (2) comme une simple valeur. Aucun employé n'a l'identifiant littéral « ' OR 1=1 # », donc 0 ligne.",
+          "concept": "Sécurité Web",
+          "source": "Examen de préparation du 7 décembre, question 12"
+        },
+        {
+          "id": "ceg4799_examen2_q13",
+          "question": "Le site applique l'encodage du tableau à tout ce qu'il recopie dans une page. Un visiteur saisit le commentaire ci-dessous. Qu'écrit le site dans la page, et que fait le navigateur ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q13.png",
+            "alt": "Encodage de sortie (htmlspecialchars) : < devient &lt;, > devient &gt;, \" devient &quot; et & devient &amp;."
+          },
+          "code": "<script>alert(1)</script>",
+          "options": [
+            {
+              "text": "&lt;script&gt;alert(1)&lt;/script&gt; ; il décode puis exécute le script comme une balise"
+            },
+            {
+              "text": "&lt;script&gt;alert(1)&lt;/script&gt; ; il affiche le texte sans rien exécuter"
+            },
+            {
+              "text": "<script>alert(1)</script> ; il affiche le texte sans rien exécuter"
+            },
+            {
+              "text": "alert(1) ; les balises sont retirées et l'appel s'exécute quand même"
+            }
+          ],
+          "answer": 1,
+          "explanation": "L'encodage remplace < et > par &lt; et &gt;. Le navigateur affiche ces entités comme le texte <script>alert(1)</script>, sans rien exécuter : la saisie reste une donnée.",
+          "concept": "Sécurité Web",
+          "source": "Examen de préparation du 7 décembre, question 13"
+        },
+        {
+          "id": "ceg4799_examen2_q14",
+          "question": "La page est servie avec la politique CSP du haut de la figure. Parmi les cinq scripts numérotés, lesquels le navigateur exécute-t-il ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q14.png",
+            "alt": "Politique : Content-Security-Policy: default-src 'self'; script-src 'self' https://apis.google.com 'nonce-34fo3er92d'. Scripts : (1) <script src=\"/js/app.js\">; (2) <script src=\"https://apis.google.com/api.js\">; (3) <script nonce=\"34fo3er92d\"> initialiser(); (4) <script> envoyer(document.cookie); (5) <script src=\"https://cdn.exemple.net/lib.js\">."
+          },
+          "options": [
+            {
+              "text": "les scripts (1), (2), (3) et (5)"
+            },
+            {
+              "text": "les cinq scripts, de (1) à (5)"
+            },
+            {
+              "text": "les scripts (1) et (2) seulement"
+            },
+            {
+              "text": "les scripts (1), (2) et (3) seulement"
+            }
+          ],
+          "answer": 3,
+          "explanation": "script-src autorise le site lui-même (1), https://apis.google.com (2) et le script qui porte le bon nonce (3). Le script en ligne sans nonce (4) et celui de cdn.exemple.net (5) sont bloqués.",
+          "concept": "Sécurité Web",
+          "source": "Examen de préparation du 7 décembre, question 14"
+        },
+        {
+          "id": "ceg4799_examen2_q15",
+          "question": "Vous capturez à l'arrivée un paquet dont le TTL vaut 63, alors que l'émetteur part de 64. Que pouvez-vous en déduire ?",
+          "options": [
+            {
+              "text": "le paquet a franchi un routeur, chaque saut décrémentant le TTL"
+            },
+            {
+              "text": "le paquet a franchi 63 routeurs, le TTL comptant les sauts"
+            },
+            {
+              "text": "le paquet a vécu une seconde, le TTL étant décrémenté par le temps"
+            },
+            {
+              "text": "le paquet a été fragmenté une fois, chaque fragment réduisant le TTL"
+            }
+          ],
+          "answer": 0,
+          "explanation": "Chaque routeur décrémente le TTL de 1 à chaque saut : passer de 64 à 63 signifie qu'un seul routeur a été franchi.",
+          "concept": "Sécurité des réseaux",
+          "source": "Examen de préparation du 7 décembre, question 15"
+        },
+        {
+          "id": "ceg4799_examen2_q16",
+          "question": "Une table de routage contient : 0.0.0.0/0 → iface-a, 192.168.0.0/16 → iface-b, 192.168.60.0/24 → iface-c. Par quelle interface part un paquet destiné à 192.168.60.5, et pourquoi ?",
+          "options": [
+            {
+              "text": "iface-a, car la première route qui correspond dans la table gagne"
+            },
+            {
+              "text": "iface-b, car le préfixe /16 englobe le /24 et a donc priorité"
+            },
+            {
+              "text": "iface-c, car la dernière route ajoutée à la table l'emporte"
+            },
+            {
+              "text": "iface-c, car la route au préfixe le plus spécifique l'emporte"
+            }
+          ],
+          "answer": 3,
+          "explanation": "Les trois routes contiennent 192.168.60.5; la route au préfixe le plus long, 192.168.60.0/24, l'emporte : le paquet part par iface-c. L'ordre des routes dans la table ne compte pas.",
+          "concept": "Sécurité des réseaux",
+          "source": "Examen de préparation du 7 décembre, question 16"
+        },
+        {
+          "id": "ceg4799_examen2_q17",
+          "question": "Un client ouvre une connexion TCP avec SYN seq=1000 ; le serveur choisit seq=5000 pour son SYN-ACK. Quelles valeurs d'accusé de réception complètent la poignée de main ?",
+          "options": [
+            {
+              "text": "SYN-ACK avec ack=1000, puis ACK final du client avec ack=5000"
+            },
+            {
+              "text": "SYN-ACK avec ack=5001, puis ACK final du client avec ack=1001"
+            },
+            {
+              "text": "SYN-ACK avec ack=1001, puis ACK final du client avec ack=5000"
+            },
+            {
+              "text": "SYN-ACK avec ack=1001, puis ACK final du client avec ack=5001"
+            }
+          ],
+          "answer": 3,
+          "explanation": "Accusé de réception = numéro de séquence reçu + 1 pour le SYN : le SYN-ACK du serveur porte ack=1001, puis l'ACK final du client porte ack=5001.",
+          "concept": "Sécurité des réseaux",
+          "source": "Examen de préparation du 7 décembre, question 17"
+        },
+        {
+          "id": "ceg4799_examen2_q18",
+          "question": "Règles, dans l'ordre : (1) -P INPUT DROP ; (2) ESTABLISHED,RELATED → ACCEPT ; (3) -p tcp --dport 22 --ctstate NEW → ACCEPT. Que devient un SYN entrant vers le port 80 ?",
+          "options": [
+            {
+              "text": "accepté par la règle ESTABLISHED,RELATED, le SYN ouvrant une session"
+            },
+            {
+              "text": "refusé par la politique par défaut DROP, aucune règle ne l'acceptant"
+            },
+            {
+              "text": "refusé par la règle du port 22, la première règle évaluée l'emportant"
+            },
+            {
+              "text": "accepté par la politique par défaut, aucune règle ne le refusant"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Un SYN vers le port 80 est une connexion NEW, ni ESTABLISHED ni RELATED, et la règle (3) ne vise que le port 22 : aucune règle ne l'accepte, la politique par défaut DROP s'applique.",
+          "concept": "Sécurité des réseaux",
+          "source": "Examen de préparation du 7 décembre, question 18"
+        },
+        {
+          "id": "ceg4799_examen2_q19",
+          "question": "Un fragment IP porte ID=1000, frag=5 (offset) et le drapeau MF=1. Où se place-t-il dans le datagramme réassemblé, et que signifie MF=1 ?",
+          "options": [
+            {
+              "text": "il commence à l'octet 5 (5 × 1) et d'autres fragments le suivent"
+            },
+            {
+              "text": "il commence à l'octet 40 (5 × 8) et d'autres fragments le suivent"
+            },
+            {
+              "text": "il commence à l'octet 40 (5 × 8) et c'est le tout dernier fragment"
+            },
+            {
+              "text": "il commence à l'octet 20 (5 × 4) et d'autres fragments le suivent"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Position en octets = offset × 8 = 5 × 8 = 40. MF=1 (More Fragments) signifie que d'autres fragments suivent celui-ci.",
+          "concept": "Sécurité des réseaux",
+          "source": "Examen de préparation du 7 décembre, question 19"
+        },
+        {
+          "id": "ceg4799_examen2_q20",
+          "question": "Un hôte a l'adresse 192.168.60.70/24. Quelle est l'adresse de diffusion de son sous-réseau, et combien d'hôtes utilisables ce sous-réseau contient-il ?",
+          "options": [
+            {
+              "text": "192.168.60.255 pour la diffusion, avec 256 hôtes utilisables"
+            },
+            {
+              "text": "192.168.60.255 pour la diffusion, avec 254 hôtes utilisables"
+            },
+            {
+              "text": "192.168.60.0 pour la diffusion, avec 254 hôtes utilisables"
+            },
+            {
+              "text": "192.168.255.255 pour la diffusion, avec 65 534 hôtes utilisables"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Un /24 compte 2⁸ = 256 adresses : la diffusion est la dernière, 192.168.60.255, et les hôtes utilisables sont 256 − 2 = 254 (adresses de réseau et de diffusion exclues).",
+          "concept": "Sécurité des réseaux",
+          "source": "Examen de préparation du 7 décembre, question 20"
+        },
+        {
+          "id": "ceg4799_examen2_q21",
+          "question": "Sur x86 (petit-boutiste), quelle suite d'octets place l'adresse 0x080497ec au début du fichier d'entrée ?",
+          "code": "$ printf \"\\x..\\x..\\x..\\x..\" > entree      # adresse 0x080497ec",
+          "options": [
+            {
+              "text": "\\x08\\x04\\x97\\xec"
+            },
+            {
+              "text": "\\x04\\x08\\xec\\x97"
+            },
+            {
+              "text": "\\xec\\x97\\x04\\x08"
+            },
+            {
+              "text": "\\xec\\x97\\x08\\x04"
+            }
+          ],
+          "answer": 2,
+          "explanation": "En petit-boutiste, l'octet de poids faible vient en premier : 0x080497ec s'écrit ec 97 04 08, soit \\xec\\x97\\x04\\x08.",
+          "concept": "Chaînes de format, conditions de course et Dirty COW",
+          "source": "Examen de préparation du 7 décembre, question 21"
+        },
+        {
+          "id": "ceg4799_examen2_q22",
+          "question": "Après cet appel madvise(), vers quoi pointe la table des pages pour la zone mappée ?",
+          "code": "madvise(map, sz, MADV_DONTNEED);",
+          "options": [
+            {
+              "text": "vers le sommet de la pile du processus appelant la fonction"
+            },
+            {
+              "text": "vers une nouvelle copie privée, vierge et entièrement remise à zéro par le noyau du système"
+            },
+            {
+              "text": "vers une page de mémoire entièrement remplie de caractères nuls"
+            },
+            {
+              "text": "de nouveau vers la page d'origine adossée au fichier ; la copie privée est abandonnée"
+            }
+          ],
+          "answer": 3,
+          "explanation": "MADV_DONTNEED abandonne la copie privée créée par la copie sur écriture : la table des pages pointe de nouveau vers la page d'origine adossée au fichier. Dirty COW exploite cette course.",
+          "concept": "Chaînes de format, conditions de course et Dirty COW",
+          "source": "Examen de préparation du 7 décembre, question 22"
+        },
+        {
+          "id": "ceg4799_examen2_q23",
+          "question": "Dans ce programme Set-UID root, quel est l'effet de la ligne (1) juste avant open() ?",
+          "code": "seteuid(getuid());            /* (1) EID = RID */\nf = open(\"/tmp/X\", O_WRONLY); /* (2) */\n/* ... */\nseteuid(0);                   /* (3) restaure root */",
+          "options": [
+            {
+              "text": "elle abaisse l'EUID à l'utilisateur réel, de sorte que open() n'a plus les droits de root"
+            },
+            {
+              "text": "elle supprime le fichier /tmp/X avant de le rouvrir proprement ensuite"
+            },
+            {
+              "text": "elle verrouille le répertoire /tmp pour en exclure tous les autres processus concurrents du système"
+            },
+            {
+              "text": "elle élève l'EUID à root afin de pouvoir ouvrir n'importe quel fichier protégé"
+            }
+          ],
+          "answer": 0,
+          "explanation": "seteuid(getuid()) ramène l'EUID au RUID : open() est contrôlé avec les droits de l'utilisateur réel, et non ceux de root. seteuid(0) rétablit root ensuite grâce à l'UID sauvegardé.",
+          "concept": "Chaînes de format, conditions de course et Dirty COW",
+          "source": "Examen de préparation du 7 décembre, question 23"
+        },
+        {
+          "id": "ceg4799_examen2_q24",
+          "question": "Le paramètre s provient du réseau. Quelle est la faille, et quel est le correctif minimal ?",
+          "code": "void log_msg(char *s) {\n    printf(s);        /* s vient du réseau */\n}",
+          "options": [
+            {
+              "text": "débordement de tampon : borner la longueur de s avant l'appel"
+            },
+            {
+              "text": "déréférencement nul : tester if (s != NULL) avant l'appel"
+            },
+            {
+              "text": "s sert de chaîne de format : la corriger en printf(\"%s\", s)"
+            },
+            {
+              "text": "fuite de mémoire : libérer s avec free(s) après l'appel"
+            }
+          ],
+          "answer": 2,
+          "explanation": "printf(s) utilise l'entrée comme chaîne de format : %x lit la pile et %n y écrit. Avec printf(\"%s\", s), s n'est plus qu'une donnée à afficher.",
+          "concept": "Chaînes de format, conditions de course et Dirty COW",
+          "source": "Examen de préparation du 7 décembre, question 24"
+        },
+        {
+          "id": "ceg4799_examen2_q25",
+          "question": "Pourquoi écrire via /proc/self/mem plutôt que par un simple memcpy(map+5, ...) sur la mémoire mappée ?",
+          "code": "int fm = open(\"/proc/self/mem\", O_RDWR);\nlseek(fm, (off_t)map + 5, SEEK_SET);\nwrite(fm, contenu, strlen(contenu));",
+          "options": [
+            {
+              "text": "la page est en lecture seule ; /proc/self/mem est la route autorisée qui déclenche la COW"
+            },
+            {
+              "text": "parce que memcpy() ne sait pas écrire à un décalage donné dans la mémoire mappée en lecture seule"
+            },
+            {
+              "text": "parce que /proc/self/mem est simplement plus rapide à l'exécution que memcpy()"
+            },
+            {
+              "text": "parce que /proc/self/mem chiffre les données juste avant de les écrire"
+            }
+          ],
+          "answer": 0,
+          "explanation": "La zone est mappée en lecture seule : memcpy() provoquerait une erreur de segmentation. Une écriture par /proc/self/mem passe par le noyau, qui crée une copie privée (COW); c'est la route que Dirty COW met en course avec madvise().",
+          "concept": "Chaînes de format, conditions de course et Dirty COW",
+          "source": "Examen de préparation du 7 décembre, question 25"
+        },
+        {
+          "id": "ceg4799_examen2_q26",
+          "question": "Dans la chaîne de retour à la libc, à quoi sert l'adresse de exit() placée juste après celle de system() ?",
+          "options": [
+            {
+              "text": "elle sert d'adresse de retour à system() : à la fin du shell, le programme se termine proprement au lieu de planter"
+            },
+            {
+              "text": "elle relance la fonction vulnérable, de façon à rejouer l'attaque en boucle jusqu'au succès"
+            },
+            {
+              "text": "elle efface la pile utilisée par l'attaque, pour dissimuler les adresses codées en dur"
+            },
+            {
+              "text": "elle libère la mémoire que system() a allouée, avant de rendre la main à la fonction appelante"
+            }
+          ],
+          "answer": 0,
+          "explanation": "Le mot placé juste après l'adresse de system() lui sert d'adresse de retour : à la sortie du shell, system() « revient » dans exit() et le programme se termine proprement au lieu de planter.",
+          "concept": "Retour à la libc",
+          "source": "Examen de préparation du 7 décembre, question 26"
+        },
+        {
+          "id": "ceg4799_examen2_q27",
+          "question": "Dans le cadre factice du retour à la libc, mesuré depuis le %ebp sauvegardé de la fonction vulnérable, où l'attaquant écrit-il l'adresse de system() ?",
+          "options": [
+            {
+              "text": "à la base du tampon local, afin que l'adresse de system() soit exécutée comme du code injecté"
+            },
+            {
+              "text": "directement dans le registre eip, que l'entrée de l'attaquant écrase octet par octet"
+            },
+            {
+              "text": "à l'adresse de retour, en ebp + 4 : au retour de la fonction, l'exécution saute dans system()"
+            },
+            {
+              "text": "au sommet de la pile pointé par esp, pour que system() s'exécute avant le retour de la fonction"
+            }
+          ],
+          "answer": 2,
+          "explanation": "L'adresse de system() remplace l'adresse de retour, en ebp + 4 : à l'instruction ret de la fonction vulnérable, l'exécution saute dans system().",
+          "concept": "Retour à la libc",
+          "source": "Examen de préparation du 7 décembre, question 27"
+        },
+        {
+          "id": "ceg4799_examen2_q28",
+          "question": "Tampon char buffer[100]. Une entrée de « A » a confirmé que le remplissage atteint l'adresse de retour ; tu y écris ensuite ta vraie adresse de saut, mais le programme plante et gdb montre dans eip un mélange de ton adresse et d'octets de remplissage. Cause la plus probable ?",
+          "options": [
+            {
+              "text": "un octet nul présent quelque part dans le shellcode injecté"
+            },
+            {
+              "text": "l'ASLR encore actif au moment précis de l'exécution du binaire"
+            },
+            {
+              "text": "la pile a été rendue non exécutable par une option du compilateur"
+            },
+            {
+              "text": "un décalage faux de 4 octets : 108 au lieu de 112 pour le retour"
+            }
+          ],
+          "answer": 3,
+          "explanation": "Un eip qui mélange ton adresse et des octets de remplissage montre que l'adresse n'est pas exactement sur l'adresse de retour : le décalage est faux de 4 octets (108, le %ebp sauvegardé, au lieu de 112). Les autres causes ne produiraient pas ce mélange dans eip.",
+          "concept": "Débordement de tampon",
+          "source": "Examen de préparation du 7 décembre, question 28"
+        },
+        {
+          "id": "ceg4799_examen2_q29",
+          "question": "Dans un cadre d'appel 32 bits, une fois relevée au débogueur la valeur du %ebp sauvegardé, où se trouve l'adresse de retour du cadre ?",
+          "options": [
+            {
+              "text": "à $ebp, qui contient déjà l'adresse de retour du cadre"
+            },
+            {
+              "text": "à $ebp + 4, juste au-dessus du %ebp sauvegardé"
+            },
+            {
+              "text": "à $ebp − 4, juste en dessous du %ebp sauvegardé"
+            },
+            {
+              "text": "à $ebp + 8, au niveau du premier argument empilé"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Dans un cadre 32 bits, le %ebp sauvegardé est à $ebp, l'adresse de retour à $ebp + 4 et le premier argument à $ebp + 8.",
+          "concept": "Débordement de tampon",
+          "source": "Examen de préparation du 7 décembre, question 29"
+        },
+        {
+          "id": "ceg4799_examen2_q30",
+          "question": "Tu fabriques l'entrée comme une liste contenu de 300 octets. Au débogueur, p &buffer donne 0xbfffeb1c et p $ebp donne 0xbfffeb88. Quels indices de contenu reçoivent les quatre octets de l'adresse de saut ?",
+          "options": [
+            {
+              "text": "contenu[112:116] — les quatre octets à partir de l'octet 112"
+            },
+            {
+              "text": "contenu[108:112] — au niveau du %ebp sauvegardé du cadre"
+            },
+            {
+              "text": "contenu[100:104] — juste après la fin du tampon buffer"
+            },
+            {
+              "text": "contenu[116:120] — quatre octets après l'adresse de retour"
+            }
+          ],
+          "answer": 0,
+          "explanation": "Distance = 0xbfffeb88 − 0xbfffeb1c = 0x6c = 108 : le %ebp sauvegardé occupe contenu[108:112] et l'adresse de retour, juste au-dessus, contenu[112:116].",
+          "concept": "Débordement de tampon",
+          "source": "Examen de préparation du 7 décembre, question 30"
+        },
+        {
+          "id": "ceg4799_examen2_q31",
+          "question": "Le binaire vulnérable donne des adresses de pile stables sous gdb, mais décalées à l'exécution directe. Quel mécanisme cause cet écart, et comment le neutraliser pour le laboratoire ?",
+          "options": [
+            {
+              "text": "gdb ajoute ses variables au cadre de la fonction ; compiler en -static"
+            },
+            {
+              "text": "le canari change à chaque exécution ; compiler en -fno-stack-protector"
+            },
+            {
+              "text": "la pile devient non exécutable ; compiler avec -z execstack"
+            },
+            {
+              "text": "l'ASLR randomise la base de la pile ; le désactiver fige les adresses"
+            }
+          ],
+          "answer": 3,
+          "explanation": "L'ASLR change la base de la pile à chaque exécution, alors que gdb la désactive pour le programme qu'il lance. Désactiver l'ASLR dans la VM fige les adresses.",
+          "concept": "Débordement de tampon",
+          "source": "Examen de préparation du 7 décembre, question 31"
+        },
+        {
+          "id": "ceg4799_examen2_q32",
+          "question": "Sur x86 (petit-boutiste), comment les quatre octets de l'adresse de saut, placés à contenu[112:116], doivent-ils être ordonnés ?",
+          "options": [
+            {
+              "text": "en petit-boutiste, le poids faible en premier dans le fichier"
+            },
+            {
+              "text": "en gros-boutiste, dans l'ordre de lecture de gauche à droite"
+            },
+            {
+              "text": "en texte ASCII, un caractère par chiffre hexadécimal de l'adresse"
+            },
+            {
+              "text": "précédés d'un octet nul qui marque le début de l'adresse"
+            }
+          ],
+          "answer": 0,
+          "explanation": "x86 est petit-boutiste : l'octet de poids faible de l'adresse est écrit en premier, à l'indice 112 (0x12345678 → 78 56 34 12).",
+          "concept": "Débordement de tampon",
+          "source": "Examen de préparation du 7 décembre, question 32"
+        },
+        {
+          "id": "ceg4799_examen2_q33",
+          "question": "L'utilisateur seed (UID 1000) lance /usr/bin/passwd, qui est Set-UID root. Pendant l'exécution, quelles sont les valeurs du RUID et de l'EUID ?",
+          "options": [
+            {
+              "text": "RUID = 0 et EUID = 0"
+            },
+            {
+              "text": "RUID = 1000 et EUID = 1000"
+            },
+            {
+              "text": "RUID = 1000 et EUID = 0"
+            },
+            {
+              "text": "RUID = 0 et EUID = 1000"
+            }
+          ],
+          "answer": 2,
+          "explanation": "Le RUID est l'UID de celui qui lance (seed, 1000); le bit Set-UID donne comme EUID l'UID du propriétaire du fichier (root, 0).",
+          "concept": "Privilèges, Set-UID et moindre privilège",
+          "source": "Examen de préparation du 7 décembre, question 33"
+        },
+        {
+          "id": "ceg4799_examen2_q34",
+          "question": "Le fichier /etc/sudoers contient la ligne « %admin ALL=(ALL) NOPASSWD: /usr/bin/systemctl ». Que peut faire exactement un membre du groupe admin ?",
+          "options": [
+            {
+              "text": "Lancer n'importe quelle commande en tant que root sans mot de passe"
+            },
+            {
+              "text": "Lancer systemctl en tant que root sans saisir aucun mot de passe"
+            },
+            {
+              "text": "Lancer systemctl en tant que root après saisie du mot de passe root"
+            },
+            {
+              "text": "Ouvrir un shell root permanent sans saisir aucun mot de passe"
+            }
+          ],
+          "answer": 1,
+          "explanation": "La règle ne vise que /usr/bin/systemctl, qu'un membre du groupe admin peut lancer en tant que n'importe quel utilisateur, dont root; NOPASSWD supprime la demande de mot de passe.",
+          "concept": "Privilèges, Set-UID et moindre privilège",
+          "source": "Examen de préparation du 7 décembre, question 34"
+        },
+        {
+          "id": "ceg4799_examen2_q35",
+          "question": "« ls -l prog » affiche « -rwsr-xr-x 1 bob staff … prog ». L'utilisateur alice lance prog, qui ouvre un fichier. Avec quels droits le noyau contrôle-t-il cet accès ?",
+          "options": [
+            {
+              "text": "Ceux d'alice, qui a lancé le programme"
+            },
+            {
+              "text": "Ceux du groupe staff, groupe du fichier"
+            },
+            {
+              "text": "Ceux de bob, propriétaire du programme"
+            },
+            {
+              "text": "Ceux de root, car le bit « s » est actif"
+            }
+          ],
+          "answer": 2,
+          "explanation": "Le bit « s » est sur le propriétaire bob : l'EUID du processus devient celui de bob, et le noyau contrôle les accès avec l'EUID. Rien ici ne donne les droits de root.",
+          "concept": "Privilèges, Set-UID et moindre privilège",
+          "source": "Examen de préparation du 7 décembre, question 35"
+        },
+        {
+          "id": "ceg4799_examen2_q36",
+          "question": "Un serveur Web doit uniquement écouter sur le port 80 et n'a besoin d'aucun autre pouvoir de root. Quelle capacité POSIX faut-il lui accorder ?",
+          "options": [
+            {
+              "text": "CAP_SYS_TIME"
+            },
+            {
+              "text": "CAP_CHOWN"
+            },
+            {
+              "text": "CAP_NET_RAW"
+            },
+            {
+              "text": "CAP_NET_BIND_SERVICE"
+            }
+          ],
+          "answer": 3,
+          "explanation": "CAP_NET_BIND_SERVICE permet d'écouter sur un port inférieur à 1024 : c'est le seul pouvoir requis pour le port 80.",
+          "concept": "Privilèges, Set-UID et moindre privilège",
+          "source": "Examen de préparation du 7 décembre, question 36"
+        },
+        {
+          "id": "ceg4799_examen2_q37",
+          "question": "Pourquoi l'approche service (démon privilégié qui reçoit des requêtes) réduit-elle la surface d'attaque par rapport à l'approche Set-UID ?",
+          "options": [
+            {
+              "text": "Le service s'exécute sans aucun privilège sur tout le système"
+            },
+            {
+              "text": "Le service est lancé par l'utilisateur avec son propre EUID"
+            },
+            {
+              "text": "Le service n'hérite pas de l'environnement de l'utilisateur"
+            },
+            {
+              "text": "Le service filtre les variables LD_* de l'utilisateur appelant"
+            }
+          ],
+          "answer": 2,
+          "explanation": "Le démon est lancé par le système : l'utilisateur ne contrôle que sa requête, pas l'environnement du processus privilégié. Un programme Set-UID, lui, hérite de l'environnement de l'utilisateur qui le lance.",
+          "concept": "Privilèges, Set-UID et moindre privilège",
+          "source": "Examen de préparation du 7 décembre, question 37"
+        },
+        {
+          "id": "ceg4799_examen2_q38",
+          "question": "Quelle séquence de commandes transforme correctement monprog en programme Set-UID root ?",
+          "options": [
+            {
+              "text": "sudo chmod g+s monprog, puis sudo chown root monprog"
+            },
+            {
+              "text": "sudo chown root monprog, puis sudo chmod u+s monprog"
+            },
+            {
+              "text": "sudo setcap root+ep monprog, puis chmod u+x monprog"
+            },
+            {
+              "text": "sudo chmod u+s monprog, puis sudo chown seed monprog"
+            }
+          ],
+          "answer": 1,
+          "explanation": "chown d'abord, pour que root devienne propriétaire, puis chmod u+s. Dans l'ordre inverse, chown retire le bit Set-UID.",
+          "concept": "Privilèges, Set-UID et moindre privilège",
+          "source": "Examen de préparation du 7 décembre, question 38"
+        },
+        {
+          "id": "ceg4799_examen2_q39",
+          "question": "Dans l'architecture de Wireshark décrite en cours, quelle affirmation est exacte quant à la répartition du privilège ?",
+          "options": [
+            {
+              "text": "Seul dumpcap, qui réalise la capture, détient le privilège root"
+            },
+            {
+              "text": "Wireshark entier est Set-UID root pour lire les interfaces réseau"
+            },
+            {
+              "text": "L'interface graphique s'exécute en root pour capturer les paquets"
+            },
+            {
+              "text": "dumpcap et l'interface graphique partagent le privilège root"
+            }
+          ],
+          "answer": 0,
+          "explanation": "Wireshark isole le privilège : seul dumpcap, petit programme qui fait la capture, détient le privilège; l'interface graphique, volumineuse, s'exécute sans privilège.",
+          "concept": "Privilèges, Set-UID et moindre privilège",
+          "source": "Examen de préparation du 7 décembre, question 39"
+        },
+        {
+          "id": "ceg4799_examen2_q40",
+          "question": "Après « sudo setcap cap_net_raw+ep ./mon_ping », la commande getcap affiche « ./mon_ping cap_net_raw=ep ». Que signifient les lettres « e » et « p » ?",
+          "options": [
+            {
+              "text": "La capacité est effective et permise pour ce programme"
+            },
+            {
+              "text": "La capacité est exportée et propagée aux processus enfants"
+            },
+            {
+              "text": "La capacité est effacée puis purgée à la fin du programme"
+            },
+            {
+              "text": "La capacité est exécutable et publique pour tout le monde"
+            }
+          ],
+          "answer": 0,
+          "explanation": "Dans +ep, e signifie effective (la capacité est active dès le lancement) et p permitted (le processus a le droit de l'utiliser).",
+          "concept": "Privilèges, Set-UID et moindre privilège",
+          "source": "Examen de préparation du 7 décembre, question 40"
+        },
+        {
+          "id": "ceg4799_examen2_q41",
+          "question": "Un Set-UID root ouvre /etc/zzz, appelle setuid(getuid()), puis lance un shell pour l'utilisateur. Quel correctif empêche la fuite de capacités ?",
+          "options": [
+            {
+              "text": "Abaisser le privilège avant de fermer le descripteur de fichier"
+            },
+            {
+              "text": "Fermer le descripteur de fichier avant d'abaisser le privilège"
+            },
+            {
+              "text": "Ouvrir le fichier en lecture seule plutôt qu'en lecture et écriture"
+            },
+            {
+              "text": "Remplacer setuid() par seteuid() au moment d'abaisser le privilège"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Un descripteur ouvert avec les droits de root reste valide après setuid(getuid()) et serait hérité par le shell : la capacité fuit. Il faut le fermer avant d'abaisser le privilège et de lancer le shell.",
+          "concept": "Privilèges, Set-UID et moindre privilège",
+          "source": "Examen de préparation du 7 décembre, question 41"
+        },
+        {
+          "id": "ceg4799_examen2_q42",
+          "question": "Un programme Set-UID a besoin de root au début et à la fin, mais pas au milieu, où il traite des entrées de l'utilisateur. Que faut-il faire pendant cette phase ?",
+          "options": [
+            {
+              "text": "Utiliser setcap pour retirer au binaire toutes ses capacités"
+            },
+            {
+              "text": "Appeler seteuid() pour suspendre le privilège temporairement"
+            },
+            {
+              "text": "Appeler setuid() pour abandonner le privilège définitivement"
+            },
+            {
+              "text": "Utiliser chmod u-s pour retirer le bit Set-UID du binaire"
+            }
+          ],
+          "answer": 1,
+          "explanation": "seteuid() ne change que l'EUID; l'UID sauvegardé garde root, ce qui permet de le reprendre à la fin. setuid() exécuté en root l'abandonnerait définitivement.",
+          "concept": "Privilèges, Set-UID et moindre privilège",
+          "source": "Examen de préparation du 7 décembre, question 42"
+        },
+        {
+          "id": "ceg4799_examen2_q43",
+          "question": "Un répertoire porte le droit x mais pas le droit r pour un utilisateur donné. Que peut faire cet utilisateur ?",
+          "options": [
+            {
+              "text": "Lister le contenu du répertoire, sans pouvoir ouvrir aucun des fichiers"
+            },
+            {
+              "text": "Créer et supprimer des entrées, sans pouvoir traverser ce répertoire là"
+            },
+            {
+              "text": "Ouvrir tous les fichiers du répertoire, y compris ceux du groupe seul"
+            },
+            {
+              "text": "Ouvrir un fichier dont on connaît le nom, sans pouvoir lister le contenu"
+            }
+          ],
+          "answer": 3,
+          "explanation": "Sur un répertoire, x permet de le traverser et d'atteindre une entrée dont on connaît le nom; r permet d'en lister le contenu. Sans r, impossible de lister.",
+          "concept": "Authentification et contrôle d'accès",
+          "source": "Examen de préparation du 7 décembre, question 43"
+        },
+        {
+          "id": "ceg4799_examen2_q44",
+          "question": "Qu'exige précisément une authentification à plusieurs facteurs digne de ce nom ?",
+          "options": [
+            {
+              "text": "Deux facteurs pris dans la même catégorie, pour en doubler la force"
+            },
+            {
+              "text": "Deux facteurs pris dans deux catégories différentes parmi les trois"
+            },
+            {
+              "text": "Trois facteurs pris chacun dans une catégorie, sans exception admise"
+            },
+            {
+              "text": "Deux facteurs dont l'un relève obligatoirement de la biométrie seule"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Il faut au moins deux facteurs de catégories différentes : ce que l'on sait, ce que l'on possède, ce que l'on est. Deux mots de passe restent un seul facteur.",
+          "concept": "Authentification et contrôle d'accès",
+          "source": "Examen de préparation du 7 décembre, question 44"
+        },
+        {
+          "id": "ceg4799_examen2_q45",
+          "question": "Dans /etc/shadow, on observe « root:! », « daemon:* » et « seed:$6$… ». Que signalent les deux premières valeurs ?",
+          "options": [
+            {
+              "text": "« ! » marque un compte de service, « * » un verrouillage par passwd -l"
+            },
+            {
+              "text": "« ! » marque un verrouillage par passwd -l, « * » un compte de service"
+            },
+            {
+              "text": "« ! » marque un condensé expiré, « * » un compte jamais initialisé ici"
+            },
+            {
+              "text": "« ! » marque un compte sans sel, « * » un condensé volontairement vidé"
+            }
+          ],
+          "answer": 1,
+          "explanation": "« ! » est ajouté par passwd -l pour verrouiller un compte; « * » marque un compte de service sans mot de passe utilisable. Dans les deux cas, pas de connexion par mot de passe.",
+          "concept": "Authentification et contrôle d'accès",
+          "source": "Examen de préparation du 7 décembre, question 45"
+        },
+        {
+          "id": "ceg4799_examen2_q46",
+          "question": "Un administrateur crée par erreur deux comptes de connexion distincts portant tous deux l'UID 1000. Quelle en est la conséquence ?",
+          "options": [
+            {
+              "text": "Le noyau refuse la seconde création et signale un conflit d'identité"
+            },
+            {
+              "text": "Le noyau départage les deux comptes grâce à leur nom de connexion"
+            },
+            {
+              "text": "Le noyau les traite comme une seule et même personne pour les accès"
+            },
+            {
+              "text": "Le noyau accorde la priorité au compte dont le GID est le plus bas"
+            }
+          ],
+          "answer": 2,
+          "explanation": "Le noyau ne connaît que l'UID, pas le nom de connexion : deux comptes qui partagent l'UID 1000 sont la même identité pour tout contrôle d'accès.",
+          "concept": "Authentification et contrôle d'accès",
+          "source": "Examen de préparation du 7 décembre, question 46"
+        },
+        {
+          "id": "ceg4799_examen2_q47",
+          "question": "Dans un champ de /etc/shadow de la forme $id$sel$condensé, que désignent respectivement les identifiants « 6 » et « y » ?",
+          "options": [
+            {
+              "text": "SHA-512 pour 6, yescrypt pour y, deux longueurs de sel différentes"
+            },
+            {
+              "text": "SHA-512 pour 6, yescrypt pour y, deux algorithmes de hachage distincts"
+            },
+            {
+              "text": "Six tours pour 6, y tours pour y, deux coûts de calcul paramétrables"
+            },
+            {
+              "text": "Six octets pour 6, y octets pour y, deux tailles de condensé prévues"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Dans $id$sel$condensé, id désigne l'algorithme de hachage : 6 = SHA-512 et y = yescrypt.",
+          "concept": "Authentification et contrôle d'accès",
+          "source": "Examen de préparation du 7 décembre, question 47"
+        },
+        {
+          "id": "ceg4799_examen2_q48",
+          "question": "Dans /etc/passwd, la ligne « seed:x:1000:1000:SEED,,,:/home/seed:/bin/bash » porte un « x » au deuxième champ. Que signifie exactement ce caractère ?",
+          "options": [
+            {
+              "text": "Le mot de passe est chiffré par un algorithme dont la clé reste secrète"
+            },
+            {
+              "text": "Le compte est verrouillé et aucune connexion interactive n'est permise"
+            },
+            {
+              "text": "Le condensé occupe ce champ mais sous une forme volontairement tronquée"
+            },
+            {
+              "text": "Le condensé est stocké dans /etc/shadow, hors de ce fichier tout public"
+            }
+          ],
+          "answer": 3,
+          "explanation": "« x » indique que le condensé est rangé dans /etc/shadow, lisible par root seulement, alors que /etc/passwd est lisible par tous.",
+          "concept": "Authentification et contrôle d'accès",
+          "source": "Examen de préparation du 7 décembre, question 48"
+        },
+        {
+          "id": "ceg4799_examen2_q49",
+          "question": "Toujours dans cette même ligne, que représente le septième et dernier champ, et quel est son rôle au moment de la connexion ?",
+          "options": [
+            {
+              "text": "Le répertoire personnel, où l'utilisateur est placé dès l'arrivée"
+            },
+            {
+              "text": "L'interpréteur de connexion, première chose exécutée à l'ouverture"
+            },
+            {
+              "text": "Le commentaire GECOS, qui décrit le titulaire réel du compte créé"
+            },
+            {
+              "text": "Le groupe principal, propriétaire implicite des fichiers qu'il crée"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Format nom:x:UID:GID:commentaire:répertoire:interpréteur : le septième champ, /bin/bash, est l'interpréteur lancé à l'ouverture de la session.",
+          "concept": "Authentification et contrôle d'accès",
+          "source": "Examen de préparation du 7 décembre, question 49"
+        },
+        {
+          "id": "ceg4799_examen2_q50",
+          "question": "Quelle commande symbolique produit exactement le même résultat que « chmod 750 bulletin.sh » ?",
+          "options": [
+            {
+              "text": "chmod u=rwx,g=rx,o= bulletin.sh, qui fixe les trois classes d'un coup"
+            },
+            {
+              "text": "chmod u+rwx,g+rx,o+r bulletin.sh, qui fixe les trois classes d'un coup"
+            },
+            {
+              "text": "chmod a=rwx,g-w,o-r bulletin.sh, qui fixe les trois classes d'un coup"
+            },
+            {
+              "text": "chmod u=rw,g=rwx,o=x bulletin.sh, qui fixe les trois classes d'un coup"
+            }
+          ],
+          "answer": 0,
+          "explanation": "750 = rwx r-x --- : u=rwx, g=rx et o= (vide). Les formes avec « + » ajoutent des droits sans retirer ceux qui existent déjà.",
+          "concept": "Authentification et contrôle d'accès",
+          "source": "Examen de préparation du 7 décembre, question 50"
+        },
+        {
+          "id": "ceg4799_examen2_q51",
+          "question": "Avec un umask de 077, quelles permissions reçoit un fichier nouvellement créé, et pourquoi ?",
+          "options": [
+            {
+              "text": "700, le propriétaire gardant aussi le droit d'exécuter ce fichier"
+            },
+            {
+              "text": "600, le fichier restant entièrement réservé à son seul propriétaire"
+            },
+            {
+              "text": "677, les bits du masque venant s'ajouter à la base 666 du fichier"
+            },
+            {
+              "text": "066, le masque étant appliqué dans l'ordre inverse des trois blocs"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Nouveau fichier = 666 privé des bits du umask : rw-rw-rw- privé de ----rwxrwx donne rw------- = 600.",
+          "concept": "Authentification et contrôle d'accès",
+          "source": "Examen de préparation du 7 décembre, question 51"
+        },
+        {
+          "id": "ceg4799_examen2_q52",
+          "question": "Pourquoi l'ajout d'un sel unique par compte rend-il les rainbow tables inutilisables ?",
+          "options": [
+            {
+              "text": "Il faudrait précalculer une table entière par valeur de sel rencontrée"
+            },
+            {
+              "text": "Le condensé final dépasse la taille maximale indexable dans la table"
+            },
+            {
+              "text": "Le sel est concaténé après le calcul, hors de portée de la table lue"
+            },
+            {
+              "text": "La table ne peut pas contenir de condensés produits par SHA-512 seul"
+            }
+          ],
+          "answer": 0,
+          "explanation": "Une table arc-en-ciel est précalculée pour des condensés sans sel. Avec un sel unique par compte, il faudrait une table entière par valeur de sel, ce qui est irréalisable.",
+          "concept": "Authentification et contrôle d'accès",
+          "source": "Examen de préparation du 7 décembre, question 52"
+        },
+        {
+          "id": "ceg4799_examen2_q53",
+          "question": "Quelle fonction a été ajoutée au NIST Cybersecurity Framework 2.0 en 2024 ?",
+          "options": [
+            {
+              "text": "Identifier"
+            },
+            {
+              "text": "Gouverner"
+            },
+            {
+              "text": "Détecter"
+            },
+            {
+              "text": "Récupérer"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Le CSF 2.0 (2024) ajoute Gouverner aux cinq fonctions d'origine : Identifier, Protéger, Détecter, Répondre et Récupérer.",
+          "concept": "Politiques, mécanismes et posture de sécurité",
+          "source": "Examen de préparation du 7 décembre, question 53"
+        },
+        {
+          "id": "ceg4799_examen2_q54",
+          "question": "Quel principe de Saltzer et Schroeder énonce : « En l'absence de règle explicite, on refuse » ?",
+          "options": [
+            {
+              "text": "Médiation complète"
+            },
+            {
+              "text": "Défauts sûrs"
+            },
+            {
+              "text": "Économie de mécanisme"
+            },
+            {
+              "text": "Conception ouverte"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Défauts sûrs (fail-safe defaults) : l'accès est refusé par défaut, sauf autorisation explicite.",
+          "concept": "Politiques, mécanismes et posture de sécurité",
+          "source": "Examen de préparation du 7 décembre, question 54"
+        },
+        {
+          "id": "ceg4799_examen2_q55",
+          "question": "Dans la hiérarchie politique, norme, procédure et ligne directrice, quel énoncé décrit la norme ?",
+          "options": [
+            {
+              "text": "Ce qui est obligatoire pour y arriver, technique et mesurable"
+            },
+            {
+              "text": "Ce que l'organisation exige, stable et approuvé par la direction"
+            },
+            {
+              "text": "Comment on s'y prend, pas à pas, qui fait quoi et quand"
+            },
+            {
+              "text": "Ce qui est recommandé sans être imposé à personne"
+            }
+          ],
+          "answer": 0,
+          "explanation": "La norme dit ce qui est obligatoire pour appliquer la politique, de façon technique et mesurable. La politique dit ce que l'organisation exige, la procédure comment s'y prendre, la ligne directrice ce qui est recommandé.",
+          "concept": "Politiques, mécanismes et posture de sécurité",
+          "source": "Examen de préparation du 7 décembre, question 55"
+        },
+        {
+          "id": "ceg4799_examen2_q56",
+          "question": "Quelle propriété manque le plus souvent, notamment à cause d'un compte partagé « admin » ?",
+          "options": [
+            {
+              "text": "Imputabilité"
+            },
+            {
+              "text": "Authenticité"
+            },
+            {
+              "text": "Non-répudiation"
+            },
+            {
+              "text": "Disponibilité"
+            }
+          ],
+          "answer": 0,
+          "explanation": "Avec un compte partagé « admin », on ne peut pas relier une action à une personne : c'est l'imputabilité qui manque.",
+          "concept": "Politiques, mécanismes et posture de sécurité",
+          "source": "Examen de préparation du 7 décembre, question 56"
+        },
+        {
+          "id": "ceg4799_examen2_q57",
+          "question": "Selon le cours, qu'est-ce qu'une vulnérabilité sans menace ni actif ?",
+          "options": [
+            {
+              "text": "Un risque accepté"
+            },
+            {
+              "text": "Un défaut"
+            },
+            {
+              "text": "Une surface d'attaque"
+            },
+            {
+              "text": "Une menace interne"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Une vulnérabilité sans menace ni actif n'est pas un risque : c'est un défaut.",
+          "concept": "Politiques, mécanismes et posture de sécurité",
+          "source": "Examen de préparation du 7 décembre, question 57"
+        },
+        {
+          "id": "ceg4799_examen2_q58",
+          "question": "Quel est le corollaire de la défense en profondeur énoncé dans le cours ?",
+          "options": [
+            {
+              "text": "La couche extérieure suffit lorsqu'elle est correctement configurée"
+            },
+            {
+              "text": "Aucune couche n'a le droit de faire confiance à la couche extérieure"
+            },
+            {
+              "text": "Les couches internes deviennent inutiles si le périmètre tient"
+            },
+            {
+              "text": "Une seule couche doit concentrer l'ensemble des contrôles"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Corollaire de la défense en profondeur : aucune couche ne doit faire confiance à la couche extérieure.",
+          "concept": "Politiques, mécanismes et posture de sécurité",
+          "source": "Examen de préparation du 7 décembre, question 58"
+        },
+        {
+          "id": "ceg4799_examen2_q59",
+          "question": "À quelle condition « accepter » un risque est-il une décision d'ingénierie légitime ?",
+          "options": [
+            {
+              "text": "Si le risque est d'abord transféré à un assureur ou à un sous-traitant"
+            },
+            {
+              "text": "Si la fonction ou l'actif concerné est retiré du système"
+            },
+            {
+              "text": "Si aucune vulnérabilité n'a été détectée lors de la dernière revue"
+            },
+            {
+              "text": "Si la décision est écrite, datée et signée par qui en a l'autorité"
+            }
+          ],
+          "answer": 3,
+          "explanation": "Accepter un risque est une décision légitime quand elle est écrite, datée et signée par qui en a l'autorité. Transférer le risque ou retirer l'actif sont d'autres traitements.",
+          "concept": "Politiques, mécanismes et posture de sécurité",
+          "source": "Examen de préparation du 7 décembre, question 59"
+        },
+        {
+          "id": "ceg4799_examen2_q60",
+          "question": "Comment le risque est-il défini dans le cours ?",
+          "options": [
+            {
+              "text": "Menace × Vulnérabilité"
+            },
+            {
+              "text": "Probabilité × Impact"
+            },
+            {
+              "text": "Actif × Surface d'attaque"
+            },
+            {
+              "text": "Coût × Exposition"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Le cours définit le risque comme Probabilité × Impact.",
+          "concept": "Politiques, mécanismes et posture de sécurité",
+          "source": "Examen de préparation du 7 décembre, question 60"
         }
       ]
     }
