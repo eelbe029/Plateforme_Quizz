@@ -1,10 +1,11 @@
 /*
- * CEG 4799 / CSI 4539 — questions extraites des corrigés Quiz1-Sol à Quiz6-Sol et de Quiz4 (PDF),
- * du tutorat 1 (TUT01, exercices 1 et 3), de l'examen de préparation (partie I) et de l'examen
- * de préparation du 7 décembre (partie I, avec ses figures et son aide-mémoire).
+ * CEG 4799 / CSI 4539 — questions extraites des corrigés des quiz 1, 2, 3, 4, 6, 7 et 8 (PDF),
+ * de l'examen de préparation (partie I) et de l'examen de préparation du 7 décembre (partie I,
+ * avec ses figures). L'aide-mémoire et l'annexe de ce dernier sont rattachés au cours
+ * (cheatSheet) et s'ouvrent depuis chaque quiz.
  * Français seulement pour l'instant. Chaque question : énoncé, extrait de code facultatif,
- * quatre choix (texte et explication facultative), index de la bonne réponse, explication,
- * concept et source.
+ * figure facultative, quatre choix (texte et explication facultative), index de la bonne
+ * réponse, explication, concept et source.
  */
 window.COURSES = window.COURSES || {};
 window.COURSES.ceg4799 = {
@@ -26,7 +27,7 @@ window.COURSES.ceg4799 = {
     ]
   },
   "intro": {
-    "fr": "Quiz à choix multiples tirés des corrigés du cours, du tutorat 1 et des deux examens de préparation : politiques et posture de sécurité, authentification et contrôle d'accès, programmes privilégiés, débordement de tampon, retour à la libc, chaînes de format, conditions de course, Dirty COW, sécurité Web et sécurité des réseaux."
+    "fr": "Quiz à choix multiples tirés des corrigés des quiz 1 à 8 et des deux examens de préparation : politiques et posture de sécurité, authentification et contrôle d'accès, programmes privilégiés, débordement de tampon, chaînes de format, conditions de course, Dirty COW, sécurité des réseaux et sécurité Web. L'aide-mémoire et l'annexe de l'examen restent accessibles pendant chaque quiz."
   },
   "timerNote": {
     "fr": "Simulation chronométrée : 60 minutes.",
@@ -36,6 +37,352 @@ window.COURSES.ceg4799 = {
     "tf": 0,
     "mc": null,
     "minutes": 60
+  },
+  "cheatSheet": {
+    "title": "Aide-mémoire et annexe",
+    "note": "Fournis avec l'examen de préparation du 7 décembre, tels quels. Formules seulement — aucune réponse n'est donnée.",
+    "sections": [
+      {
+        "title": "Risque",
+        "items": [
+          "risque = probabilité × impact"
+        ]
+      },
+      {
+        "title": "Permissions UNIX",
+        "items": [
+          "r = 4, w = 2, x = 1 ; valeur octale = propriétaire | groupe | autres (ex. rwx r-x --- = 750)",
+          "nouveau fichier = 666 privé des bits du umask ; nouveau répertoire = 777 privé des bits du umask",
+          "bits spéciaux : Set-UID = 4000, Set-GID = 2000, collant = 1000"
+        ]
+      },
+      {
+        "title": "Identités d'un processus",
+        "items": [
+          "RUID = UID de l'utilisateur qui lance ; EUID = UID du propriétaire si le bit Set-UID est posé, sinon RUID",
+          "le noyau contrôle les accès avec l'EUID"
+        ]
+      },
+      {
+        "title": "Tailles et dénombrements",
+        "items": [
+          "n bits → 2ⁿ valeurs ; nombre de chiffres hexadécimaux = nombre de bits ÷ 4 ; 1 octet = 8 bits",
+          "propagation à facteur k : nouveaux à la génération n = kⁿ ; total des générations 1 à n = k + k² + … + kⁿ"
+        ]
+      },
+      {
+        "title": "Mémoire et pile (x86, 32 bits)",
+        "items": [
+          "petit-boutiste : l'octet de poids faible est rangé à l'adresse la plus basse (0x12345678 → 78 56 34 12)",
+          "cadre d'appel : variables locales sous %ebp ; %ebp sauvegardé à $ebp ; adresse de retour à $ebp + 4 ; premier argument à $ebp + 8",
+          "distance entre deux adresses = différence de leurs valeurs hexadécimales (ex. 0x40 − 0x10 = 0x30 = 48)"
+        ]
+      },
+      {
+        "title": "printf",
+        "items": [
+          "%n range, dans l'entier dont l'adresse est fournie, le nombre de caractères déjà affichés",
+          "%.Nd affiche l'entier sur au moins N chiffres (complété par des zéros)"
+        ]
+      },
+      {
+        "title": "Web",
+        "items": [
+          "origine = protocole + hôte + port (ports par défaut : http 80, https 443)",
+          "entités HTML : < → &lt; > → &gt; \" → &quot; & → &amp;"
+        ]
+      },
+      {
+        "title": "Réseaux",
+        "items": [
+          "préfixe /p : nombre d'adresses = 2^(32 − p) ; hôtes utilisables = 2^(32 − p) − 2",
+          "fragmentation IP : position en octets = champ offset × 8",
+          "TCP : accusé de réception = numéro de séquence reçu + nombre d'octets reçus (SYN et FIN comptent pour 1)"
+        ]
+      },
+      {
+        "title": "Annexe — Fichiers de comptes",
+        "table": {
+          "headers": [
+            "Élément",
+            "Syntaxe"
+          ],
+          "rows": [
+            [
+              "/etc/passwd",
+              "nom:x:UID:GID:commentaire:répertoire:interpréteur"
+            ],
+            [
+              "/etc/shadow (champ 2)",
+              "$id$sel$condensé — id : 6 = SHA-512, y = yescrypt — ! ou * : pas de connexion"
+            ],
+            [
+              "ls -l",
+              "type + rwx propriétaire + rwx groupe + rwx autres — « + » final : ACL — « s » : Set-UID"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Annexe — Commandes de permissions et de privilèges",
+        "table": {
+          "headers": [
+            "Commande",
+            "Rôle"
+          ],
+          "rows": [
+            [
+              "chmod 640 f   chmod u=rw,g=r,o= f",
+              "fixer les permissions (octal ou symbolique)"
+            ],
+            [
+              "chmod u+s f   chown root f",
+              "poser le bit Set-UID ; changer le propriétaire"
+            ],
+            [
+              "umask 027",
+              "bits retirés aux fichiers et répertoires créés"
+            ],
+            [
+              "getfacl f   setfacl -m u:nom:r f",
+              "lire ou modifier une ACL"
+            ],
+            [
+              "setcap cap_x+ep f   getcap f",
+              "accorder ou afficher une capacité POSIX"
+            ],
+            [
+              "%groupe ALL=(ALL) NOPASSWD: /chemin/cmd",
+              "règle de /etc/sudoers"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Annexe — Capacités POSIX",
+        "table": {
+          "headers": [
+            "Capacité",
+            "Pouvoir accordé"
+          ],
+          "rows": [
+            [
+              "CAP_NET_BIND_SERVICE",
+              "écouter sur un port inférieur à 1024"
+            ],
+            [
+              "CAP_NET_RAW",
+              "ouvrir un socket brut"
+            ],
+            [
+              "CAP_SYS_TIME",
+              "régler l'horloge du système"
+            ],
+            [
+              "CAP_CHOWN",
+              "changer le propriétaire d'un fichier"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Annexe — Appels système",
+        "table": {
+          "headers": [
+            "Appel",
+            "Rôle"
+          ],
+          "rows": [
+            [
+              "getuid()   geteuid()",
+              "lire le RUID ; lire l'EUID"
+            ],
+            [
+              "seteuid(uid)",
+              "changer l'EUID seulement (réversible si l'UID sauvegardé le permet)"
+            ],
+            [
+              "setuid(uid)",
+              "exécuté en root : change RUID, EUID et UID sauvegardé (définitif)"
+            ],
+            [
+              "execve(chemin, argv, envp)",
+              "exécuter un programme avec l'environnement fourni"
+            ],
+            [
+              "open(chemin, drapeaux)   close(fd)",
+              "ouvrir un fichier ; fermer un descripteur"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Annexe — Protections de la mémoire",
+        "table": {
+          "headers": [
+            "Protection",
+            "Effet"
+          ],
+          "rows": [
+            [
+              "ASLR",
+              "les adresses de la pile, du tas et des bibliothèques changent à chaque exécution"
+            ],
+            [
+              "pile non exécutable (bit NX)",
+              "aucune instruction placée sur la pile ne peut s'exécuter"
+            ],
+            [
+              "canari de pile",
+              "valeur placée avant l'adresse de retour et vérifiée à la sortie de la fonction"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Annexe — Débogueur gdb",
+        "table": {
+          "headers": [
+            "Commande",
+            "Rôle"
+          ],
+          "rows": [
+            [
+              "p &variable   p $ebp",
+              "afficher l'adresse d'une variable ; la valeur du registre %ebp"
+            ],
+            [
+              "info frame",
+              "décrire le cadre d'appel courant (saved eip = adresse de retour)"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Annexe — Fonctions C et appels système (fichiers, mémoire)",
+        "table": {
+          "headers": [
+            "Appel",
+            "Rôle"
+          ],
+          "rows": [
+            [
+              "printf(\"%d %s %x\", …)",
+              "affichage : entier, chaîne, hexadécimal"
+            ],
+            [
+              "access(chemin, mode)",
+              "tester un droit d'accès avec l'identité réelle (RUID)"
+            ],
+            [
+              "open(chemin, O_CREAT | O_EXCL | O_WRONLY, mode)",
+              "créer le fichier ; échoue s'il existe déjà (atomique)"
+            ],
+            [
+              "mmap(…, MAP_PRIVATE, f, 0)",
+              "mappage privé : une écriture va dans une copie (copie sur écriture)"
+            ],
+            [
+              "mmap(…, MAP_SHARED, f, 0)",
+              "mappage partagé : une écriture est reportée dans le fichier"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Annexe — En-têtes HTTP",
+        "table": {
+          "headers": [
+            "En-tête",
+            "Rôle"
+          ],
+          "rows": [
+            [
+              "Set-Cookie: nom=valeur; SameSite=Strict|Lax; Secure; HttpOnly",
+              "le serveur dépose un témoin"
+            ],
+            [
+              "Cookie: nom=valeur",
+              "le navigateur renvoie le témoin"
+            ],
+            [
+              "Referer   Origin",
+              "page ou origine d'où part la requête"
+            ],
+            [
+              "Access-Control-Allow-Origin: origine",
+              "CORS : origine autorisée à lire la réponse"
+            ],
+            [
+              "Content-Security-Policy: default-src … ; script-src … 'nonce-…' ; frame-ancestors …",
+              "sources autorisées ; parents autorisés à encadrer la page"
+            ],
+            [
+              "X-Frame-Options: DENY | SAMEORIGIN",
+              "anti-encadrement (ancien en-tête)"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Annexe — SQL et mysqli (PHP)",
+        "table": {
+          "headers": [
+            "Syntaxe",
+            "Rôle"
+          ],
+          "rows": [
+            [
+              "SELECT col FROM table WHERE condition",
+              "lire des lignes"
+            ],
+            [
+              "UPDATE table SET col=valeur WHERE condition",
+              "modifier des lignes"
+            ],
+            [
+              "#   -- (suivi d'un espace)   /* … */",
+              "commentaires"
+            ],
+            [
+              "$stmt = $conn->prepare(\"… WHERE a = ? AND b = ?\")",
+              "instruction préparée : le code d'abord"
+            ],
+            [
+              "$stmt->bind_param(\"ss\", $a, $b)   $stmt->execute()",
+              "liaison des valeurs (s = chaîne, i = entier) ; exécution"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Annexe — SPARK / Ada",
+        "table": {
+          "headers": [
+            "Syntaxe",
+            "Signification"
+          ],
+          "rows": [
+            [
+              "S'Length   S'Range   S (I)",
+              "longueur, intervalle des indices, caractère d'indice I"
+            ],
+            [
+              "C in 'A'..'Z' | '0'..'9'",
+              "appartenance à un ensemble de caractères"
+            ],
+            [
+              "for all I in S'Range => P (S (I))",
+              "quantificateur universel"
+            ],
+            [
+              "with Post => …   with Global => null",
+              "postcondition ; aucune variable globale utilisée"
+            ]
+          ]
+        }
+      }
+    ]
   },
   "chapters": {
     "quiz1": {
@@ -481,145 +828,6 @@ window.COURSES.ceg4799 = {
           "explanation": "La diapositive 51 (« Les six fonctions, NIST CSF 2.0 ») précise : « “Gouverner” a été ajouté en 2024 : sans décision ni budget, les cinq autres fonctions restent des intentions. » Identifier, Détecter et Récupérer font partie des cinq fonctions d'origine (avec Protéger et Répondre).",
           "concept": "Politiques, mécanismes et posture",
           "source": "Quiz 1, diapositive 51"
-        }
-      ]
-    },
-    "tutorat1": {
-      "title": "Politiques, programmes privilégiés et propriétés",
-      "label": "Tutorat 1",
-      "questions": [
-        {
-          "id": "ceg4799_tutorat1_q01",
-          "question": "Exercice 1, énoncé a) — classer : politique, mécanisme ou mise en œuvre ?",
-          "code": "« Seuls les auxiliaires d'enseignement modifient les notes. »",
-          "options": [
-            {
-              "text": "Politique",
-              "explanation": "Politique : ce qui est permis ou interdit (l'intention)."
-            },
-            {
-              "text": "Mécanisme",
-              "explanation": "Mécanisme : le moyen technique offert par le système."
-            },
-            {
-              "text": "Mise en œuvre",
-              "explanation": "Mise en œuvre : la configuration concrète et vérifiable."
-            }
-          ],
-          "answer": 0,
-          "explanation": "Politique : ce qui est permis ou interdit (l'intention). a et e sont des politiques. Une politique est indépendante du mécanisme : la même intention peut s'appliquer par des permissions, des ACL ou des capacités.",
-          "concept": "Politique, mécanisme, mise en œuvre",
-          "source": "Tutorat 1, diapositives 13 et 14"
-        },
-        {
-          "id": "ceg4799_tutorat1_q02",
-          "question": "Exercice 1, énoncé b) — classer : politique, mécanisme ou mise en œuvre ?",
-          "code": "chmod 640 notes.csv",
-          "options": [
-            {
-              "text": "Politique",
-              "explanation": "Politique : ce qui est permis ou interdit (l'intention)."
-            },
-            {
-              "text": "Mécanisme",
-              "explanation": "Mécanisme : le moyen technique offert par le système."
-            },
-            {
-              "text": "Mise en œuvre",
-              "explanation": "Mise en œuvre : la configuration concrète et vérifiable."
-            }
-          ],
-          "answer": 2,
-          "explanation": "Mise en œuvre : la configuration concrète et vérifiable. b et d sont des mises en œuvre d'un mécanisme (permissions, ACL). Une politique est indépendante du mécanisme : la même intention peut s'appliquer par des permissions, des ACL ou des capacités.",
-          "concept": "Politique, mécanisme, mise en œuvre",
-          "source": "Tutorat 1, diapositives 13 et 14"
-        },
-        {
-          "id": "ceg4799_tutorat1_q03",
-          "question": "Exercice 1, énoncé c) — classer : politique, mécanisme ou mise en œuvre ?",
-          "code": "Les listes de contrôle d'accès (ACL)",
-          "options": [
-            {
-              "text": "Politique",
-              "explanation": "Politique : ce qui est permis ou interdit (l'intention)."
-            },
-            {
-              "text": "Mécanisme",
-              "explanation": "Mécanisme : le moyen technique offert par le système."
-            },
-            {
-              "text": "Mise en œuvre",
-              "explanation": "Mise en œuvre : la configuration concrète et vérifiable."
-            }
-          ],
-          "answer": 1,
-          "explanation": "Mécanisme : le moyen technique offert par le système. c est un mécanisme. Une politique est indépendante du mécanisme : la même intention peut s'appliquer par des permissions, des ACL ou des capacités.",
-          "concept": "Politique, mécanisme, mise en œuvre",
-          "source": "Tutorat 1, diapositives 13 et 14"
-        },
-        {
-          "id": "ceg4799_tutorat1_q04",
-          "question": "Exercice 1, énoncé d) — classer : politique, mécanisme ou mise en œuvre ?",
-          "code": "setfacl -m u:ae:rw notes.csv",
-          "options": [
-            {
-              "text": "Politique",
-              "explanation": "Politique : ce qui est permis ou interdit (l'intention)."
-            },
-            {
-              "text": "Mécanisme",
-              "explanation": "Mécanisme : le moyen technique offert par le système."
-            },
-            {
-              "text": "Mise en œuvre",
-              "explanation": "Mise en œuvre : la configuration concrète et vérifiable."
-            }
-          ],
-          "answer": 2,
-          "explanation": "Mise en œuvre : la configuration concrète et vérifiable. b et d sont des mises en œuvre d'un mécanisme (permissions, ACL). Une politique est indépendante du mécanisme : la même intention peut s'appliquer par des permissions, des ACL ou des capacités.",
-          "concept": "Politique, mécanisme, mise en œuvre",
-          "source": "Tutorat 1, diapositives 13 et 14"
-        },
-        {
-          "id": "ceg4799_tutorat1_q05",
-          "question": "Exercice 1, énoncé e) — classer : politique, mécanisme ou mise en œuvre ?",
-          "code": "« Un mot de passe compte au moins douze caractères. »",
-          "options": [
-            {
-              "text": "Politique",
-              "explanation": "Politique : ce qui est permis ou interdit (l'intention)."
-            },
-            {
-              "text": "Mécanisme",
-              "explanation": "Mécanisme : le moyen technique offert par le système."
-            },
-            {
-              "text": "Mise en œuvre",
-              "explanation": "Mise en œuvre : la configuration concrète et vérifiable."
-            }
-          ],
-          "answer": 0,
-          "explanation": "Politique : ce qui est permis ou interdit (l'intention). a et e sont des politiques. Une politique est indépendante du mécanisme : la même intention peut s'appliquer par des permissions, des ACL ou des capacités.",
-          "concept": "Politique, mécanisme, mise en œuvre",
-          "source": "Tutorat 1, diapositives 13 et 14"
-        },
-        {
-          "id": "ceg4799_tutorat1_q06",
-          "question": "Exercice 3 — Un petit utilitaire réseau doit envoyer un paquet ICMP, ce qui requiert le privilège d'ouvrir un socket brut. Laquelle des deux options respecte le moindre privilège ?",
-          "options": [
-            {
-              "text": "Option A — Set-UID root (chmod u+s outil) : l'outil s'exécute avec tous les droits de root pendant toute son exécution.",
-              "explanation": "En cas d'exploitation, l'attaquant obtient root complet : tout le système. Surface d'attaque maximale."
-            },
-            {
-              "text": "Option B — Capacité ciblée (setcap cap_net_raw+ep outil) : l'outil obtient uniquement le droit d'ouvrir un socket brut, rien d'autre.",
-              "explanation": "En cas d'exploitation, l'attaquant n'obtient qu'une seule capacité : sockets bruts. Surface d'attaque réduite au strict nécessaire."
-            }
-          ],
-          "answer": 1,
-          "explanation": "Option B respecte le moindre privilège. cap_net_raw n'accorde que l'ouverture de sockets bruts; Set-UID root accorde tout (lecture de /etc/shadow, écriture partout, changement d'identité). Vérification : getcap outil affiche « outil = cap_net_raw+ep ».",
-          "concept": "Moindre privilège",
-          "source": "Tutorat 1, diapositives 17 et 18"
         }
       ]
     },
@@ -3432,6 +3640,1596 @@ window.COURSES.ceg4799 = {
         }
       ]
     },
+    "quiz7": {
+      "title": "Sécurité réseau : reniflage, usurpation et défenses",
+      "label": "Quiz 7 · Chapitre 7",
+      "questions": [
+        {
+          "id": "ceg4799_quiz7_q01",
+          "question": "Un hôte a l'adresse 192.168.60.70/24. Quelle est l'adresse de diffusion de son sous-réseau, et combien d'hôtes utilisables ce sous-réseau contient-il ?",
+          "options": [
+            {
+              "text": "192.168.60.255 pour la diffusion, avec 256 hôtes utilisables",
+              "explanation": "256 compte aussi l’adresse du réseau et celle de diffusion."
+            },
+            {
+              "text": "192.168.60.255 pour la diffusion, avec 254 hôtes utilisables",
+              "explanation": "Un /24 laisse 8 bits pour les hôtes : 2⁸ = 256 adresses, de 192.168.60.0 à 192.168.60.255. La première (.0) désigne le réseau, la dernière (.255) est l’adresse de diffusion ; il reste 256 − 2 = 254 hôtes utilisables."
+            },
+            {
+              "text": "192.168.60.0 pour la diffusion, avec 254 hôtes utilisables",
+              "explanation": ".0 est l’adresse du réseau, pas celle de diffusion."
+            },
+            {
+              "text": "192.168.255.255 pour la diffusion, avec 65 534 hôtes utilisables",
+              "explanation": "Ce serait le cas d’un /16, pas d’un /24."
+            }
+          ],
+          "answer": 1,
+          "explanation": "Un /24 laisse 8 bits pour les hôtes : 2⁸ = 256 adresses, de 192.168.60.0 à 192.168.60.255. La première (.0) désigne le réseau, la dernière (.255) est l’adresse de diffusion ; il reste 256 − 2 = 254 hôtes utilisables.",
+          "concept": "La pile et le paquet",
+          "source": "Quiz 7, diapositive 27"
+        },
+        {
+          "id": "ceg4799_quiz7_q02",
+          "question": "Une table de routage contient : 0.0.0.0/0 → iface-a, 192.168.0.0/16 → iface-b, 192.168.60.0/24 → iface-c. Par quelle interface part un paquet destiné à 192.168.60.5, et pourquoi ?",
+          "options": [
+            {
+              "text": "iface-a, car la première route qui correspond dans la table gagne",
+              "explanation": "0.0.0.0/0 est la route par défaut : le dernier recours."
+            },
+            {
+              "text": "iface-b, car le préfixe /16 englobe le /24 et a donc priorité",
+              "explanation": "Englober un préfixe ne donne pas priorité : le plus long gagne."
+            },
+            {
+              "text": "iface-c, car la dernière route ajoutée à la table l'emporte",
+              "explanation": "Bonne interface, mauvaise raison : l’ordre d’ajout ne compte pas."
+            },
+            {
+              "text": "iface-c, car la route au préfixe le plus spécifique l'emporte",
+              "explanation": "Le routeur applique la correspondance du plus long préfixe. Les trois routes couvrent 192.168.60.5, mais /24 est plus spécifique que /16 et que /0 : iface-c l’emporte. L’ordre des lignes dans la table ne joue aucun rôle."
+            }
+          ],
+          "answer": 3,
+          "explanation": "Le routeur applique la correspondance du plus long préfixe. Les trois routes couvrent 192.168.60.5, mais /24 est plus spécifique que /16 et que /0 : iface-c l’emporte. L’ordre des lignes dans la table ne joue aucun rôle.",
+          "concept": "La pile et le paquet",
+          "source": "Quiz 7, diapositive 19"
+        },
+        {
+          "id": "ceg4799_quiz7_q03",
+          "question": "Vous capturez à l'arrivée un paquet dont le TTL vaut 63, alors que l'émetteur part de 64. Que pouvez-vous en déduire ?",
+          "options": [
+            {
+              "text": "le paquet a franchi un routeur, chaque saut décrémentant le TTL",
+              "explanation": "Chaque routeur traversé décrémente le TTL de 1 et jette le paquet s’il tombe à 0. Ici 64 − 63 = 1 : un seul routeur a été franchi. Le TTL borne le nombre de sauts pour éviter les boucles ; il ne mesure ni le temps ni la fragmentation."
+            },
+            {
+              "text": "le paquet a franchi 63 routeurs, le TTL comptant les sauts",
+              "explanation": "63 est la valeur restante, pas le nombre de sauts effectués."
+            },
+            {
+              "text": "le paquet a vécu une seconde, le TTL étant décrémenté par le temps",
+              "explanation": "En pratique, le TTL compte des sauts, pas des secondes."
+            },
+            {
+              "text": "le paquet a été fragmenté une fois, chaque fragment réduisant le TTL",
+              "explanation": "La fragmentation ne modifie pas le TTL."
+            }
+          ],
+          "answer": 0,
+          "explanation": "Chaque routeur traversé décrémente le TTL de 1 et jette le paquet s’il tombe à 0. Ici 64 − 63 = 1 : un seul routeur a été franchi. Le TTL borne le nombre de sauts pour éviter les boucles ; il ne mesure ni le temps ni la fragmentation.",
+          "concept": "La pile et le paquet",
+          "source": "Quiz 7, diapositive 27"
+        },
+        {
+          "id": "ceg4799_quiz7_q04",
+          "question": "Le traceroute maison écrit avec Scapy envoie des paquets ICMP dont le TTL vaut 1, puis 2, puis 3, etc. Pourquoi cette boucle dévoile-t-elle chaque routeur du chemin ?",
+          "options": [
+            {
+              "text": "chaque routeur qui reçoit le paquet renvoie un ICMP « echo-reply »",
+              "explanation": "L’echo-reply ne vient que de la destination finale."
+            },
+            {
+              "text": "la destination renvoie la liste des routeurs dans un ICMP « redirect »",
+              "explanation": "Un « redirect » signale une meilleure passerelle, pas un chemin."
+            },
+            {
+              "text": "chaque routeur qui épuise le TTL renvoie un ICMP « time exceeded »",
+              "explanation": "Le routeur qui fait tomber le TTL à 0 jette le paquet et renvoie à l’émetteur un ICMP « time exceeded », dont la source est sa propre adresse. Avec TTL = 1, 2, 3…, c’est tour à tour le 1er, le 2e, le 3e routeur qui se dévoile, jusqu’à l’echo-reply de la destination."
+            },
+            {
+              "text": "chaque routeur qui relaie le paquet inscrit son adresse dans l'en-tête",
+              "explanation": "Un routeur relaie sans inscrire son adresse dans l’en-tête."
+            }
+          ],
+          "answer": 2,
+          "explanation": "Le routeur qui fait tomber le TTL à 0 jette le paquet et renvoie à l’émetteur un ICMP « time exceeded », dont la source est sa propre adresse. Avec TTL = 1, 2, 3…, c’est tour à tour le 1er, le 2e, le 3e routeur qui se dévoile, jusqu’à l’echo-reply de la destination.",
+          "concept": "La pile et le paquet",
+          "source": "Quiz 7, diapositive 25"
+        },
+        {
+          "id": "ceg4799_quiz7_q05",
+          "question": "Quel champ de l'en-tête IP constitue le socle de l'usurpation, et pourquoi le routage ne le protège-t-il pas ?",
+          "options": [
+            {
+              "text": "l'IP destination, car les routeurs acheminent selon la seule source",
+              "explanation": "C’est l’inverse : l’acheminement se fait sur la destination."
+            },
+            {
+              "text": "l'IP source, car les routeurs acheminent selon la seule destination",
+              "explanation": "Un routeur choisit le prochain saut en ne regardant que l’IP destination ; par défaut, personne ne vérifie que l’IP source est bien celle de l’émetteur. On peut donc y écrire n’importe quelle valeur : c’est le socle de l’usurpation — et la raison d’être de BCP 38."
+            },
+            {
+              "text": "le TTL, car les routeurs le décrémentent sans jamais le vérifier",
+              "explanation": "Le TTL borne les sauts ; il ne dit rien de l’origine."
+            },
+            {
+              "text": "l'IP source, car les routeurs la réécrivent à chaque saut franchi",
+              "explanation": "Sans NAT, l’IP source traverse les routeurs inchangée."
+            }
+          ],
+          "answer": 1,
+          "explanation": "Un routeur choisit le prochain saut en ne regardant que l’IP destination ; par défaut, personne ne vérifie que l’IP source est bien celle de l’émetteur. On peut donc y écrire n’importe quelle valeur : c’est le socle de l’usurpation — et la raison d’être de BCP 38.",
+          "concept": "La pile et le paquet",
+          "source": "Quiz 7, diapositive 18"
+        },
+        {
+          "id": "ceg4799_quiz7_q06",
+          "question": "A, B et M sont branchés sur le même commutateur. M lance tcpdump en mode promiscuité pendant que A parle à B en HTTP. Sans port miroir ni détournement, que voit M ?",
+          "options": [
+            {
+              "text": "tout le trafic HTTP entre A et B, puisqu'il circule en clair sur le lien",
+              "explanation": "Vrai sur un concentrateur (hub), pas sur un commutateur."
+            },
+            {
+              "text": "rien du tout, puisque le commutateur isole entièrement chaque port",
+              "explanation": "La diffusion (ARP, DHCP) atteint tous les ports, donc M."
+            },
+            {
+              "text": "la diffusion, le multicast et seulement le trafic qui lui est adressé",
+              "explanation": "Un commutateur apprend quelle adresse MAC se trouve sur quel port et ne remet une trame unicast qu’au port de son destinataire. La promiscuité n’agit que sur ce qui atteint la carte de M : diffusion, multicast et son propre trafic. Pour voir A ↔ B, il faut un port miroir (SPAN) ou un détournement (ARP)."
+            },
+            {
+              "text": "le trafic entre A et B, mais seulement les en-têtes et non les données",
+              "explanation": "Le commutateur livre une trame entière ou rien du tout."
+            }
+          ],
+          "answer": 2,
+          "explanation": "Un commutateur apprend quelle adresse MAC se trouve sur quel port et ne remet une trame unicast qu’au port de son destinataire. La promiscuité n’agit que sur ce qui atteint la carte de M : diffusion, multicast et son propre trafic. Pour voir A ↔ B, il faut un port miroir (SPAN) ou un détournement (ARP).",
+          "concept": "Reniflage",
+          "source": "Quiz 7, diapositive 38"
+        },
+        {
+          "id": "ceg4799_quiz7_q07",
+          "question": "M a réussi à détourner le trafic entre A et B, mais A et B communiquent en HTTPS. Qu'est-ce que M peut encore observer ?",
+          "options": [
+            {
+              "text": "les métadonnées (IP, ports, tailles, horaires), mais pas le contenu",
+              "explanation": "TLS chiffre la charge utile au-dessus de TCP : requêtes, URL, en-têtes HTTP et pages. Les en-têtes IP et TCP restent en clair, car le réseau en a besoin pour acheminer. M voit donc qui parle à qui, sur quels ports, quand et quel volume — mais pas le contenu."
+            },
+            {
+              "text": "les en-têtes HTTP et les URL demandées, mais pas le corps des pages",
+              "explanation": "En-têtes HTTP et URL voyagent dans le tunnel chiffré."
+            },
+            {
+              "text": "rien d'exploitable, car TLS chiffre aussi les adresses IP et les ports",
+              "explanation": "TLS ne chiffre ni les adresses IP ni les ports."
+            },
+            {
+              "text": "le contenu complet, car le relais par M suffit à déchiffrer la session",
+              "explanation": "Relayer ne suffit pas : sans la clé de session, rien n’est lisible."
+            }
+          ],
+          "answer": 0,
+          "explanation": "TLS chiffre la charge utile au-dessus de TCP : requêtes, URL, en-têtes HTTP et pages. Les en-têtes IP et TCP restent en clair, car le réseau en a besoin pour acheminer. M voit donc qui parle à qui, sur quels ports, quand et quel volume — mais pas le contenu.",
+          "concept": "Reniflage",
+          "source": "Quiz 7, diapositive 38"
+        },
+        {
+          "id": "ceg4799_quiz7_q08",
+          "question": "Dans la commande « tcpdump -n -i eth0 'tcp port 80' », quel est le rôle de chacun des trois éléments ?",
+          "options": [
+            {
+              "text": "-n numérote les paquets, -i choisit l'interface, le filtre BPF garde HTTP",
+              "explanation": "-n ne numérote rien : il désactive la résolution de noms."
+            },
+            {
+              "text": "-n ne résout pas les noms, -i active la promiscuité, le filtre BPF bloque HTTP",
+              "explanation": "-i ne règle pas la promiscuité ; un filtre BPF garde, il ne bloque pas."
+            },
+            {
+              "text": "-n ne résout pas les noms, -i choisit l'interface, le filtre BPF garde HTTPS",
+              "explanation": "HTTPS utilise le port 443, pas le port 80."
+            },
+            {
+              "text": "-n ne résout pas les noms, -i choisit l'interface, le filtre BPF garde HTTP",
+              "explanation": "-n affiche adresses et ports en numérique, sans résolution de noms ; -i eth0 choisit l’interface de capture ; l’expression BPF 'tcp port 80' ne garde que les segments TCP dont le port source ou destination est 80, c’est-à-dire HTTP."
+            }
+          ],
+          "answer": 3,
+          "explanation": "-n affiche adresses et ports en numérique, sans résolution de noms ; -i eth0 choisit l’interface de capture ; l’expression BPF 'tcp port 80' ne garde que les segments TCP dont le port source ou destination est 80, c’est-à-dire HTTP.",
+          "concept": "Reniflage",
+          "source": "Quiz 7, diapositive 31"
+        },
+        {
+          "id": "ceg4799_quiz7_q09",
+          "question": "Au laboratoire 4, le conteneur n'a pas d'interface graphique. Quelle démarche permet de capturer le trafic dans le conteneur, puis de l'analyser champ par champ ?",
+          "options": [
+            {
+              "text": "écrire un .pcap avec tcpdump -n, puis l'ouvrir dans Wireshark sur l'hôte",
+              "explanation": "-n désactive la résolution de noms ; il n’écrit aucun fichier."
+            },
+            {
+              "text": "écrire un .pcap avec tcpdump -w, puis l'ouvrir dans Wireshark sur l'hôte",
+              "explanation": "tcpdump -w /tmp/capture.pcap écrit les paquets bruts dans un fichier au lieu de les afficher. Ce fichier s’ouvre ensuite dans Wireshark, sur l’hôte, qui dissèque chaque couche champ par champ. Séparer capture et analyse rend l’enquête reproductible."
+            },
+            {
+              "text": "lancer Wireshark dans le conteneur, puis exporter la capture vers l'hôte",
+              "explanation": "Sans interface graphique, Wireshark ne tourne pas dans le conteneur."
+            },
+            {
+              "text": "écrire un .pcap avec tcpdump -w, puis le rejouer avec docksh sur l'hôte",
+              "explanation": "docksh ouvre un shell dans un conteneur ; il ne lit pas un .pcap."
+            }
+          ],
+          "answer": 1,
+          "explanation": "tcpdump -w /tmp/capture.pcap écrit les paquets bruts dans un fichier au lieu de les afficher. Ce fichier s’ouvre ensuite dans Wireshark, sur l’hôte, qui dissèque chaque couche champ par champ. Séparer capture et analyse rend l’enquête reproductible.",
+          "concept": "Reniflage",
+          "source": "Quiz 7, diapositive 37"
+        },
+        {
+          "id": "ceg4799_quiz7_q10",
+          "question": "Sur un même LAN : victime A (10.9.0.5), attaquant M (10.9.0.9), passerelle B (10.9.0.1). Pour intercepter le trafic de A vers Internet, quelle association M falsifie-t-il dans le cache ARP de A ?",
+          "options": [
+            {
+              "text": "l'IP de la passerelle 10.9.0.1 associée à l'adresse MAC de M",
+              "explanation": "Pour sortir du LAN, A envoie ses trames à l’adresse MAC qu’il associe à l’IP de la passerelle. Si son cache contient « 10.9.0.1 → MAC de M », tout son trafic vers Internet est remis à M : A croit parler à B, mais envoie à M."
+            },
+            {
+              "text": "l'IP de la victime 10.9.0.5 associée à l'adresse MAC de M",
+              "explanation": "A ne consulte pas son cache ARP pour sa propre adresse."
+            },
+            {
+              "text": "l'IP de l'attaquant 10.9.0.9 associée à l'adresse MAC de B",
+              "explanation": "Cela enverrait vers B le trafic destiné à M : sans intérêt."
+            },
+            {
+              "text": "l'IP de la passerelle 10.9.0.1 associée au MAC de la diffusion",
+              "explanation": "Le trafic serait diffusé à tous : bruyant, pas une interception."
+            }
+          ],
+          "answer": 0,
+          "explanation": "Pour sortir du LAN, A envoie ses trames à l’adresse MAC qu’il associe à l’IP de la passerelle. Si son cache contient « 10.9.0.1 → MAC de M », tout son trafic vers Internet est remis à M : A croit parler à B, mais envoie à M.",
+          "concept": "Usurpation et ARP",
+          "source": "Quiz 7, diapositive 51"
+        },
+        {
+          "id": "ceg4799_quiz7_q11",
+          "question": "Dans cette attaque de l'intercepteur, pourquoi M doit-il activer le transfert IP (sysctl net.ipv4.ip_forward=1) ?",
+          "options": [
+            {
+              "text": "sans relais, les caches de A et de B se corrigent et l'attaque s'arrête",
+              "explanation": "Le relais n’a aucun effet sur le contenu des caches ARP."
+            },
+            {
+              "text": "sans relais, la carte réseau de M ne peut pas passer en mode promiscuité",
+              "explanation": "Promiscuité et transfert IP sont deux réglages indépendants."
+            },
+            {
+              "text": "sans relais, les paquets de A n'atteignent plus B et l'échange est coupé",
+              "explanation": "Une fois le cache empoisonné, les trames de A arrivent chez M. Sans transfert IP, le noyau de M jette ces paquets qui ne lui sont pas destinés : la communication de A est coupée au lieu d’être interceptée, et l’attaque se remarque. Avec ip_forward=1, M relaie et reste discret."
+            },
+            {
+              "text": "sans relais, les paquets de A atteignent B directement en contournant M",
+              "explanation": "Le cache empoisonné envoie justement les trames vers M."
+            }
+          ],
+          "answer": 2,
+          "explanation": "Une fois le cache empoisonné, les trames de A arrivent chez M. Sans transfert IP, le noyau de M jette ces paquets qui ne lui sont pas destinés : la communication de A est coupée au lieu d’être interceptée, et l’attaque se remarque. Avec ip_forward=1, M relaie et reste discret.",
+          "concept": "Usurpation et ARP",
+          "source": "Quiz 7, diapositive 51"
+        },
+        {
+          "id": "ceg4799_quiz7_q12",
+          "question": "Avec Scapy, quels champs de la classe ARP l'attaquant fixe-t-il pour lier l'IP de la passerelle à son propre MAC dans le cache de la victime ?",
+          "options": [
+            {
+              "text": "op=1, psrc = IP de la passerelle, hwsrc = MAC de l'attaquant",
+              "explanation": "op=1 est une requête « who-has » ; le squelette forge une réponse."
+            },
+            {
+              "text": "op=2, psrc = IP de l'attaquant, hwsrc = MAC de la passerelle",
+              "explanation": "Lierait l’IP de l’attaquant au MAC de la passerelle : l’inverse."
+            },
+            {
+              "text": "op=2, psrc = IP de la victime, hwsrc = MAC de l'attaquant",
+              "explanation": "La victime n’a pas à apprendre sa propre adresse IP."
+            },
+            {
+              "text": "op=2, psrc = IP de la passerelle, hwsrc = MAC de l'attaquant",
+              "explanation": "L’attaquant forge une réponse ARP (op=2, « is-at ») qui affirme : « l’IP psrc se trouve à l’adresse MAC hwsrc ». Pour lier la passerelle à lui-même : psrc = IP de la passerelle (l’identité usurpée) et hwsrc = son propre MAC. La victime enregistre ce couple sans vérification."
+            }
+          ],
+          "answer": 3,
+          "explanation": "L’attaquant forge une réponse ARP (op=2, « is-at ») qui affirme : « l’IP psrc se trouve à l’adresse MAC hwsrc ». Pour lier la passerelle à lui-même : psrc = IP de la passerelle (l’identité usurpée) et hwsrc = son propre MAC. La victime enregistre ce couple sans vérification.",
+          "concept": "Usurpation et ARP",
+          "source": "Quiz 7, diapositive 48"
+        },
+        {
+          "id": "ceg4799_quiz7_q13",
+          "question": "Contre l'empoisonnement ARP, quelle défense agit à la couche 2, et qu'est-ce qui protège le contenu si le détournement réussit quand même ?",
+          "options": [
+            {
+              "text": "BCP 38 avec uRPF à la couche 2 ; TLS pour protéger le contenu",
+              "explanation": "BCP 38 / uRPF filtre les IP sources au routeur (couche 3)."
+            },
+            {
+              "text": "DAI avec DHCP snooping à la couche 2 ; TLS pour protéger le contenu",
+              "explanation": "Le DAI (Dynamic ARP Inspection) du commutateur compare chaque message ARP aux associations fiables relevées par le DHCP snooping et jette les réponses falsifiées : défense de couche 2. Si le détournement réussit malgré tout, TLS chiffre et authentifie : M relaie sans lire le contenu."
+            },
+            {
+              "text": "DAI avec DHCP snooping à la couche 2 ; NAT pour protéger le contenu",
+              "explanation": "Le NAT traduit des adresses ; il ne protège aucun contenu."
+            },
+            {
+              "text": "SYN cookies avec ISN aléatoire à la couche 2 ; TLS pour le contenu",
+              "explanation": "SYN cookies et ISN aléatoire concernent TCP (couche 4)."
+            }
+          ],
+          "answer": 1,
+          "explanation": "Le DAI (Dynamic ARP Inspection) du commutateur compare chaque message ARP aux associations fiables relevées par le DHCP snooping et jette les réponses falsifiées : défense de couche 2. Si le détournement réussit malgré tout, TLS chiffre et authentifie : M relaie sans lire le contenu.",
+          "concept": "Usurpation et ARP",
+          "source": "Quiz 7, diapositive 51"
+        },
+        {
+          "id": "ceg4799_quiz7_q14",
+          "question": "Pourquoi un programme utilisant un socket ordinaire (SOCK_DGRAM) ne peut-il pas usurper une adresse, alors que Scapy le peut ?",
+          "options": [
+            {
+              "text": "le noyau y vérifie l'IP source auprès du routeur ; un socket brut évite ce contrôle",
+              "explanation": "Le noyau ne consulte aucun routeur : il remplit lui-même le champ."
+            },
+            {
+              "text": "le noyau y chiffre l'IP source réelle ; un socket brut laisse l'envoyer en clair",
+              "explanation": "L’IP source n’est jamais chiffrée."
+            },
+            {
+              "text": "le noyau y impose l'IP source réelle ; un socket brut laisse écrire tous les champs",
+              "explanation": "Avec un socket ordinaire, l’application ne fournit que les données et la destination ; le noyau construit les en-têtes et y inscrit l’IP source réelle de l’interface. Un socket brut (privilège root), celui qu’utilise Scapy, laisse le programme écrire lui-même tous les champs, source comprise."
+            },
+            {
+              "text": "le noyau y impose l'IP source réelle ; un socket brut ne change que l'adresse MAC",
+              "explanation": "Un socket brut donne accès à tout l’en-tête, pas au seul MAC."
+            }
+          ],
+          "answer": 2,
+          "explanation": "Avec un socket ordinaire, l’application ne fournit que les données et la destination ; le noyau construit les en-têtes et y inscrit l’IP source réelle de l’interface. Un socket brut (privilège root), celui qu’utilise Scapy, laisse le programme écrire lui-même tous les champs, source comprise.",
+          "concept": "Usurpation et ARP",
+          "source": "Quiz 7, diapositive 46"
+        },
+        {
+          "id": "ceg4799_quiz7_q15",
+          "question": "Un attaquant envoie une petite requête DNS « ANY » à un résolveur ouvert, avec src = 10.9.0.5. La réponse fait environ 40 fois la requête. Qui la reçoit, et comment nomme-t-on ce mécanisme ?",
+          "options": [
+            {
+              "text": "la victime 10.9.0.5 la reçoit : c'est une réflexion amplifiée par un tiers",
+              "explanation": "La requête porte une source forgée (10.9.0.5) : le résolveur, tiers innocent, répond à cette adresse — c’est la réflexion. La réponse étant environ 40 fois plus grosse que la requête, l’attaquant multiplie son débit — c’est l’amplification. UDP, sans poignée de main, ne vérifie pas la source."
+            },
+            {
+              "text": "l'attaquant la reçoit en retour : c'est une réflexion amplifiée par un tiers",
+              "explanation": "La réponse va à l’IP source inscrite, pas à l’expéditeur réel."
+            },
+            {
+              "text": "la victime 10.9.0.5 la reçoit : c'est une boucle UDP entre deux hôtes",
+              "explanation": "Une boucle UDP fait rebondir deux hôtes, sans tiers amplificateur."
+            },
+            {
+              "text": "le résolveur la garde en cache : c'est un empoisonnement du cache DNS",
+              "explanation": "Aucun cache n’est falsifié : seule la source est forgée."
+            }
+          ],
+          "answer": 0,
+          "explanation": "La requête porte une source forgée (10.9.0.5) : le résolveur, tiers innocent, répond à cette adresse — c’est la réflexion. La réponse étant environ 40 fois plus grosse que la requête, l’attaquant multiplie son débit — c’est l’amplification. UDP, sans poignée de main, ne vérifie pas la source.",
+          "concept": "IP, ICMP et UDP",
+          "source": "Quiz 7, diapositive 66"
+        },
+        {
+          "id": "ceg4799_quiz7_q16",
+          "question": "Quelle défense coupe la cause première d'une attaque par réflexion et amplification UDP ?",
+          "options": [
+            {
+              "text": "la limitation de débit seule, qui bloque la source forgée à l'arrivée",
+              "explanation": "Limiter le débit atténue le volume, sans supprimer l’usurpation."
+            },
+            {
+              "text": "les SYN cookies du serveur, qui bloquent la source forgée à la poignée",
+              "explanation": "Les SYN cookies protègent TCP ; UDP n’a pas de poignée de main."
+            },
+            {
+              "text": "le pare-feu à états de la victime, qui bloque la source forgée dès le départ",
+              "explanation": "Chez la victime, le lien est déjà saturé quand le pare-feu jette."
+            },
+            {
+              "text": "le filtrage d'entrée BCP 38 / uRPF, qui bloque la source forgée au départ",
+              "explanation": "La cause première est la source forgée. Le filtrage d’entrée (BCP 38, uRPF) du réseau d’origine jette tout paquet dont l’IP source n’appartient pas au préfixe attendu : la requête usurpée ne part jamais, donc aucun réflecteur ne répond. La limitation de débit n’est qu’un complément."
+            }
+          ],
+          "answer": 3,
+          "explanation": "La cause première est la source forgée. Le filtrage d’entrée (BCP 38, uRPF) du réseau d’origine jette tout paquet dont l’IP source n’appartient pas au préfixe attendu : la requête usurpée ne part jamais, donc aucun réflecteur ne répond. La limitation de débit n’est qu’un complément.",
+          "concept": "IP, ICMP et UDP",
+          "source": "Quiz 7, diapositive 66"
+        },
+        {
+          "id": "ceg4799_quiz7_q17",
+          "question": "Un fragment IP porte ID=1000, frag=5 (offset) et le drapeau MF=1. Où se place-t-il dans le datagramme réassemblé, et que signifie MF=1 ?",
+          "options": [
+            {
+              "text": "il commence à l'octet 5 (5 × 1) et d'autres fragments le suivent",
+              "explanation": "L’unité du décalage est 8 octets, pas 1."
+            },
+            {
+              "text": "il commence à l'octet 40 (5 × 8) et d'autres fragments le suivent",
+              "explanation": "Le champ de décalage (fragment offset) s’exprime en unités de 8 octets : 5 × 8 = 40, le fragment se place à l’octet 40 des données. MF = 1 (« more fragments ») annonce que d’autres fragments suivent ; seul le dernier porte MF = 0. L’ID commun (1000) relie les fragments d’un même datagramme."
+            },
+            {
+              "text": "il commence à l'octet 40 (5 × 8) et c'est le tout dernier fragment",
+              "explanation": "MF = 1 signifie « encore des fragments » ; le dernier a MF = 0."
+            },
+            {
+              "text": "il commence à l'octet 20 (5 × 4) et d'autres fragments le suivent",
+              "explanation": "L’unité de 4 octets est celle de la longueur d’en-tête (IHL)."
+            }
+          ],
+          "answer": 1,
+          "explanation": "Le champ de décalage (fragment offset) s’exprime en unités de 8 octets : 5 × 8 = 40, le fragment se place à l’octet 40 des données. MF = 1 (« more fragments ») annonce que d’autres fragments suivent ; seul le dernier porte MF = 0. L’ID commun (1000) relie les fragments d’un même datagramme.",
+          "concept": "IP, ICMP et UDP",
+          "source": "Quiz 7, diapositive 60"
+        },
+        {
+          "id": "ceg4799_quiz7_q18",
+          "question": "Un attaquant envoie un echo-request ICMP avec src = victime et dst = 192.168.60.255. Quel est l'effet, et quelle est la contre-mesure ?",
+          "options": [
+            {
+              "text": "N hôtes répondent à l'attaquant ; ne pas répondre aux echos en diffusion",
+              "explanation": "Les réponses vont à la source forgée, pas à l’attaquant."
+            },
+            {
+              "text": "N hôtes répondent à la victime ; activer les SYN cookies sur la victime",
+              "explanation": "Les SYN cookies concernent TCP, pas ICMP."
+            },
+            {
+              "text": "N hôtes répondent à la victime ; ne pas répondre aux echos en diffusion",
+              "explanation": "C’est l’attaque Smurf : l’echo-request vise l’adresse de diffusion, donc les N hôtes du sous-réseau le reçoivent, et chacun répond à la source inscrite — la victime. Un seul paquet en produit N. Contre-mesure : ne pas répondre aux echos en diffusion (et filtrer la source forgée)."
+            },
+            {
+              "text": "un seul hôte répond à la victime ; ignorer les redirections ICMP reçues",
+              "explanation": "La diffusion atteint tous les hôtes du sous-réseau, pas un seul."
+            }
+          ],
+          "answer": 2,
+          "explanation": "C’est l’attaque Smurf : l’echo-request vise l’adresse de diffusion, donc les N hôtes du sous-réseau le reçoivent, et chacun répond à la source inscrite — la victime. Un seul paquet en produit N. Contre-mesure : ne pas répondre aux echos en diffusion (et filtrer la source forgée).",
+          "concept": "IP, ICMP et UDP",
+          "source": "Quiz 7, diapositive 63"
+        },
+        {
+          "id": "ceg4799_quiz7_q19",
+          "question": "Un client ouvre une connexion TCP avec SYN seq=1000 ; le serveur choisit seq=5000 pour son SYN-ACK. Quelles valeurs d'accusé de réception complètent la poignée de main ?",
+          "options": [
+            {
+              "text": "SYN-ACK avec ack=1000, puis ACK final du client avec ack=5000",
+              "explanation": "ack ne recopie pas le seq reçu : il vaut seq + 1."
+            },
+            {
+              "text": "SYN-ACK avec ack=5001, puis ACK final du client avec ack=1001",
+              "explanation": "Les deux valeurs sont interverties."
+            },
+            {
+              "text": "SYN-ACK avec ack=1001, puis ACK final du client avec ack=5000",
+              "explanation": "L’ACK final vaut 5001 : le SYN du serveur compte aussi."
+            },
+            {
+              "text": "SYN-ACK avec ack=1001, puis ACK final du client avec ack=5001",
+              "explanation": "Un accusé de réception annonce le prochain numéro attendu, et un SYN consomme un numéro de séquence. Le serveur accuse donc 1000 + 1 = 1001 dans son SYN-ACK (seq=5000) ; le client accuse 5000 + 1 = 5001 dans l’ACK final."
+            }
+          ],
+          "answer": 3,
+          "explanation": "Un accusé de réception annonce le prochain numéro attendu, et un SYN consomme un numéro de séquence. Le serveur accuse donc 1000 + 1 = 1001 dans son SYN-ACK (seq=5000) ; le client accuse 5000 + 1 = 5001 dans l’ACK final.",
+          "concept": "Attaques TCP",
+          "source": "Quiz 7, diapositive 70"
+        },
+        {
+          "id": "ceg4799_quiz7_q20",
+          "question": "Comment les SYN cookies (net.ipv4.tcp_syncookies=1) neutralisent-ils une inondation de SYN usurpés ?",
+          "options": [
+            {
+              "text": "le serveur n'alloue rien et encode l'état dans son numéro de séquence",
+              "explanation": "Avec les SYN cookies, le serveur ne réserve aucune place à la réception d’un SYN : il encode l’état de la connexion dans le numéro de séquence de son SYN-ACK, puis oublie. Seul un client réel renvoie un ACK cohérent, qui permet de reconstruire la connexion ; les sources usurpées ne répondent jamais."
+            },
+            {
+              "text": "le serveur agrandit la file et vérifie l'IP source de chaque SYN reçu",
+              "explanation": "Agrandir la file retarde la saturation ; la source reste invérifiable."
+            },
+            {
+              "text": "le serveur limite le débit des SYN et rejette les sources aléatoires",
+              "explanation": "Limiter les SYN pénalise aussi les clients légitimes."
+            },
+            {
+              "text": "le serveur alloue une place, puis la libère dès l'envoi du SYN-ACK",
+              "explanation": "Le problème est justement d’allouer dès la réception du SYN."
+            }
+          ],
+          "answer": 0,
+          "explanation": "Avec les SYN cookies, le serveur ne réserve aucune place à la réception d’un SYN : il encode l’état de la connexion dans le numéro de séquence de son SYN-ACK, puis oublie. Seul un client réel renvoie un ACK cohérent, qui permet de reconstruire la connexion ; les sources usurpées ne répondent jamais.",
+          "concept": "Attaques TCP",
+          "source": "Quiz 7, diapositive 75"
+        },
+        {
+          "id": "ceg4799_quiz7_q21",
+          "question": "M, situé hors du chemin, veut injecter un segment forgé dans la session TCP entre A et un serveur. Que doit-il connaître pour que le segment soit accepté, et comment l'obtient-il ?",
+          "options": [
+            {
+              "text": "le numéro de séquence dans la fenêtre et les deux ports, qu'il lit par sniff",
+              "explanation": "Renifler exige d’être sur le chemin ; M ne l’est pas."
+            },
+            {
+              "text": "le numéro de séquence dans la fenêtre et les deux ports, qu'il doit deviner",
+              "explanation": "Un segment n’est accepté que s’il correspond à la connexion (adresses et ports des deux côtés) et si son numéro de séquence tombe dans la fenêtre de réception. Hors chemin, M ne voit aucun paquet de la session : il doit deviner — d’où l’intérêt d’un ISN aléatoire."
+            },
+            {
+              "text": "l'adresse MAC du serveur et les deux ports de la session, qu'il doit deviner",
+              "explanation": "L’adresse MAC n’a de sens que sur le lien local."
+            },
+            {
+              "text": "le numéro de séquence initial du client uniquement, qu'il lit dans le SYN",
+              "explanation": "Hors chemin, M ne voit pas le SYN ; et il faut le numéro courant."
+            }
+          ],
+          "answer": 1,
+          "explanation": "Un segment n’est accepté que s’il correspond à la connexion (adresses et ports des deux côtés) et si son numéro de séquence tombe dans la fenêtre de réception. Hors chemin, M ne voit aucun paquet de la session : il doit deviner — d’où l’intérêt d’un ISN aléatoire.",
+          "concept": "Attaques TCP",
+          "source": "Quiz 7, diapositive 80"
+        },
+        {
+          "id": "ceg4799_quiz7_q22",
+          "question": "Un attaquant placé sur le chemin lit le bon numéro de séquence et tente un détournement de session. Quelle défense reste efficace dans ce cas ?",
+          "options": [
+            {
+              "text": "l'ISN aléatoire, car le numéro de séquence devient alors impossible à lire",
+              "explanation": "Aléatoire ne veut pas dire secret : le numéro circule en clair."
+            },
+            {
+              "text": "les SYN cookies, car le serveur ne conserve plus aucun état de connexion",
+              "explanation": "Les SYN cookies protègent l’ouverture, pas une session établie."
+            },
+            {
+              "text": "le chiffrement de bout en bout, car le segment injecté n'a plus aucun sens",
+              "explanation": "Sur le chemin, l’attaquant lit les numéros de séquence : l’ISN aléatoire ne l’arrête plus. Avec un chiffrement de bout en bout (TLS, SSH), les données sont chiffrées et authentifiées par une clé qu’il n’a pas : un segment injecté, même au bon numéro, ne veut plus rien dire."
+            },
+            {
+              "text": "le filtrage BCP 38, car la source forgée ne peut plus quitter le lien local",
+              "explanation": "BCP 38 n’authentifie pas les segments d’une session en cours."
+            }
+          ],
+          "answer": 2,
+          "explanation": "Sur le chemin, l’attaquant lit les numéros de séquence : l’ISN aléatoire ne l’arrête plus. Avec un chiffrement de bout en bout (TLS, SSH), les données sont chiffrées et authentifiées par une clé qu’il n’a pas : un segment injecté, même au bon numéro, ne veut plus rien dire.",
+          "concept": "Attaques TCP",
+          "source": "Quiz 7, diapositive 78"
+        },
+        {
+          "id": "ceg4799_quiz7_q23",
+          "question": "Règles, dans l'ordre : (1) -P INPUT DROP ; (2) ESTABLISHED,RELATED → ACCEPT ; (3) -p tcp --dport 22 --ctstate NEW → ACCEPT. Que devient un SYN entrant vers le port 80 ?",
+          "options": [
+            {
+              "text": "accepté par la règle ESTABLISHED,RELATED, le SYN ouvrant une session",
+              "explanation": "Un premier SYN est NEW, jamais ESTABLISHED."
+            },
+            {
+              "text": "refusé par la politique par défaut DROP, aucune règle ne l'acceptant",
+              "explanation": "Un SYN vers le port 80 ouvre une connexion : son état est NEW, donc la règle ESTABLISHED,RELATED ne s’applique pas. La règle 3 n’accepte NEW que vers le port 22. Aucune règle ne correspond : la politique par défaut (-P INPUT DROP) tranche, et le paquet est jeté en silence."
+            },
+            {
+              "text": "refusé par la règle du port 22, la première règle évaluée l'emportant",
+              "explanation": "La règle du port 22 ne correspond pas ; elle ne refuse rien."
+            },
+            {
+              "text": "accepté par la politique par défaut, aucune règle ne le refusant",
+              "explanation": "La politique par défaut est DROP, pas ACCEPT."
+            }
+          ],
+          "answer": 1,
+          "explanation": "Un SYN vers le port 80 ouvre une connexion : son état est NEW, donc la règle ESTABLISHED,RELATED ne s’applique pas. La règle 3 n’accepte NEW que vers le port 22. Aucune règle ne correspond : la politique par défaut (-P INPUT DROP) tranche, et le paquet est jeté en silence.",
+          "concept": "Pare-feu",
+          "source": "Quiz 7, diapositive 96"
+        },
+        {
+          "id": "ceg4799_quiz7_q24",
+          "question": "Avec ces mêmes règles, l'hôte ouvre une connexion sortante. Le SYN-ACK de retour entre-t-il, et grâce à quoi ?",
+          "options": [
+            {
+              "text": "oui, par la règle ESTABLISHED,RELATED, sans règle dédiée au retour",
+              "explanation": "Le suivi de connexion (conntrack) a enregistré le SYN sortant. Le SYN-ACK de retour appartient à cette connexion connue : il correspond à ESTABLISHED,RELATED et entre, sans règle par port. C’est l’intérêt du pare-feu à états : on autorise l’initiative, le retour suit."
+            },
+            {
+              "text": "oui, par la règle NEW du port 22, qui couvre aussi le trafic de retour",
+              "explanation": "Le SYN-ACK n’est pas NEW et ne vise pas le port 22."
+            },
+            {
+              "text": "non, il tombe sur la politique DROP, faute de règle sur le port source",
+              "explanation": "La règle 2 l’accepte avant d’atteindre la politique DROP."
+            },
+            {
+              "text": "oui, par la politique par défaut, qui accepte le trafic de retour",
+              "explanation": "La politique par défaut est DROP : elle n’accepte rien."
+            }
+          ],
+          "answer": 0,
+          "explanation": "Le suivi de connexion (conntrack) a enregistré le SYN sortant. Le SYN-ACK de retour appartient à cette connexion connue : il correspond à ESTABLISHED,RELATED et entre, sans règle par port. C’est l’intérêt du pare-feu à états : on autorise l’initiative, le retour suit.",
+          "concept": "Pare-feu",
+          "source": "Quiz 7, diapositive 96"
+        },
+        {
+          "id": "ceg4799_quiz7_q25",
+          "question": "Quelle est la différence entre les cibles DROP, REJECT et LOG d'une règle iptables ?",
+          "options": [
+            {
+              "text": "DROP jette et prévient, REJECT jette en silence, LOG trace sans trancher",
+              "explanation": "Les rôles de DROP et de REJECT sont intervertis."
+            },
+            {
+              "text": "DROP jette en silence, REJECT jette et prévient, LOG trace puis accepte",
+              "explanation": "LOG n’accepte pas : le paquet poursuit dans la chaîne."
+            },
+            {
+              "text": "DROP jette en silence, REJECT renvoie au suivant, LOG trace puis jette",
+              "explanation": "REJECT est un verdict final ; LOG ne jette pas."
+            },
+            {
+              "text": "DROP jette en silence, REJECT jette et prévient, LOG trace sans trancher",
+              "explanation": "DROP jette le paquet sans rien dire : l’émetteur attend jusqu’à l’expiration. REJECT jette et prévient par un message d’erreur. LOG écrit une trace dans le journal du noyau, puis l’évaluation continue : c’est la règle suivante qui décide. LOG observe, il ne tranche pas."
+            }
+          ],
+          "answer": 3,
+          "explanation": "DROP jette le paquet sans rien dire : l’émetteur attend jusqu’à l’expiration. REJECT jette et prévient par un message d’erreur. LOG écrit une trace dans le journal du noyau, puis l’évaluation continue : c’est la règle suivante qui décide. LOG observe, il ne tranche pas.",
+          "concept": "Pare-feu",
+          "source": "Quiz 7, diapositive 90"
+        },
+        {
+          "id": "ceg4799_quiz7_q26",
+          "question": "Un utilisateur encapsule un trafic interdit dans un tunnel sur le port 443, que le filtre de ports laisse passer. Quelle défense referme ce contournement ?",
+          "options": [
+            {
+              "text": "un pare-feu à états (conntrack), qui inspecte la session et non le seul port",
+              "explanation": "conntrack suit l’état des sessions, pas leur contenu."
+            },
+            {
+              "text": "une règle DROP sur le port 443, qui bloque le tunnel sans gêner HTTPS",
+              "explanation": "Bloquer le port 443 coupe aussi tout le HTTPS légitime."
+            },
+            {
+              "text": "un mandataire applicatif (proxy), qui inspecte le contenu et non le port",
+              "explanation": "Un filtre de paquets, même à états, décide sur les adresses, les ports et l’état de la session : un tunnel sur 443 y ressemble à du HTTPS. Seul un mandataire applicatif lit la couche application : il distingue un vrai HTTPS d’un tunnel déguisé et referme ce que le tunnel ouvre."
+            },
+            {
+              "text": "une traduction d'adresses (DNAT), qui redirige le tunnel vers la DMZ",
+              "explanation": "Le DNAT réécrit des adresses ; il n’inspecte rien."
+            }
+          ],
+          "answer": 2,
+          "explanation": "Un filtre de paquets, même à états, décide sur les adresses, les ports et l’état de la session : un tunnel sur 443 y ressemble à du HTTPS. Seul un mandataire applicatif lit la couche application : il distingue un vrai HTTPS d’un tunnel déguisé et referme ce que le tunnel ouvre.",
+          "concept": "Pare-feu",
+          "source": "Quiz 7, diapositive 94"
+        },
+        {
+          "id": "ceg4799_quiz7_q27",
+          "question": "Où place-t-on un IDS et un IPS par rapport au trafic, et que fait chacun lorsqu'il reconnaît une attaque ?",
+          "options": [
+            {
+              "text": "l'IDS est en ligne et alerte ; l'IPS est en dérivation et bloque",
+              "explanation": "Les deux placements sont intervertis."
+            },
+            {
+              "text": "l'IDS est en dérivation et alerte ; l'IPS est en ligne et bloque",
+              "explanation": "L’IDS reçoit une copie du trafic (port miroir) : placé en dérivation, il observe et alerte, sans ajouter de délai ni pouvoir bloquer. L’IPS est placé en ligne : chaque paquet le traverse, il peut donc le jeter — au prix d’un point de passage critique et du risque de bloquer du trafic légitime."
+            },
+            {
+              "text": "l'IDS est en dérivation et bloque ; l'IPS est en ligne et alerte",
+              "explanation": "Les deux actions sont interverties : l’IDS alerte, l’IPS bloque."
+            },
+            {
+              "text": "l'IDS et l'IPS sont en ligne ; seul l'IPS peut émettre une alerte",
+              "explanation": "L’IDS n’est pas en ligne ; et les deux savent alerter."
+            }
+          ],
+          "answer": 1,
+          "explanation": "L’IDS reçoit une copie du trafic (port miroir) : placé en dérivation, il observe et alerte, sans ajouter de délai ni pouvoir bloquer. L’IPS est placé en ligne : chaque paquet le traverse, il peut donc le jeter — au prix d’un point de passage critique et du risque de bloquer du trafic légitime.",
+          "concept": "Détection et politique",
+          "source": "Quiz 7, diapositive 99"
+        },
+        {
+          "id": "ceg4799_quiz7_q28",
+          "question": "Un hôte ouvre d'ordinaire environ 5 connexions par seconde ; on observe soudain 900 SYN par seconde depuis une seule source, sans motif connu dans la base. Quelle méthode le détecte, et à quel prix ?",
+          "options": [
+            {
+              "text": "la détection par anomalie, au prix de faux positifs à calibrer",
+              "explanation": "Aucun motif connu ne décrit ce trafic : la détection par signature reste muette. La détection par anomalie compare au comportement normal (≈ 5 connexions/s) et signale l’écart (900 SYN/s). Son prix : un écart légitime (sauvegarde, pic d’usage) déclenche aussi une alerte — des faux positifs à calibrer."
+            },
+            {
+              "text": "la détection par signature, au prix de faux positifs à calibrer",
+              "explanation": "Sans motif dans la base, la signature ne voit rien."
+            },
+            {
+              "text": "la détection par anomalie, au prix d'une base de motifs à jour",
+              "explanation": "La base de motifs à jour est le coût de la signature."
+            },
+            {
+              "text": "la détection par signature, au prix d'un délai sur le chemin",
+              "explanation": "Le délai sur le chemin est le coût d’un IPS en ligne."
+            }
+          ],
+          "answer": 0,
+          "explanation": "Aucun motif connu ne décrit ce trafic : la détection par signature reste muette. La détection par anomalie compare au comportement normal (≈ 5 connexions/s) et signale l’écart (900 SYN/s). Son prix : un écart légitime (sauvegarde, pic d’usage) déclenche aussi une alerte — des faux positifs à calibrer.",
+          "concept": "Détection et politique",
+          "source": "Quiz 7, diapositive 100"
+        },
+        {
+          "id": "ceg4799_quiz7_q29",
+          "question": "Politique prouvée : TCP/22 uniquement depuis 10.9.0.0/24, refus par défaut. Config déployée : (1) -A INPUT -p tcp --dport 22 -j ACCEPT ; (2) -P INPUT DROP. Quel paquet révèle la non-conformité ?",
+          "options": [
+            {
+              "text": "src 10.9.0.7 vers le port 23 : accepté par la config, interdit par la politique",
+              "explanation": "Le port 23 tombe sur DROP : refusé par la config, conforme."
+            },
+            {
+              "text": "src 10.9.0.7 vers le port 22 : refusé par la config, autorisé par la politique",
+              "explanation": "Ce paquet est accepté par la config et autorisé par la politique."
+            },
+            {
+              "text": "src 203.0.113.9 vers le port 23 : accepté par la config, interdit par la politique",
+              "explanation": "Le port 23 tombe sur DROP : refusé, conforme à la politique."
+            },
+            {
+              "text": "src 203.0.113.9 vers le port 22 : accepté par la config, interdit par la politique",
+              "explanation": "La règle (1) accepte TCP/22 depuis n’importe quelle source : le critère -s 10.9.0.0/24 a été oublié à la traduction. Un paquet de 203.0.113.9 vers le port 22 est donc accepté par la configuration alors que la politique l’interdit : c’est le contre-exemple de conformité."
+            }
+          ],
+          "answer": 3,
+          "explanation": "La règle (1) accepte TCP/22 depuis n’importe quelle source : le critère -s 10.9.0.0/24 a été oublié à la traduction. Un paquet de 203.0.113.9 vers le port 22 est donc accepté par la configuration alors que la politique l’interdit : c’est le contre-exemple de conformité.",
+          "concept": "Détection et politique",
+          "source": "Quiz 7, diapositive 108"
+        },
+        {
+          "id": "ceg4799_quiz7_q30",
+          "question": "La fonction de décision du moniteur est prouvée en SPARK avec GNATprove. Pourquoi la configuration iptables déployée n'est-elle pas garantie pour autant ?",
+          "options": [
+            {
+              "text": "la preuve porte sur les règles iptables ; la fonction abstraite se vérifie à part",
+              "explanation": "C’est l’inverse : la preuve porte sur la fonction, pas sur les règles."
+            },
+            {
+              "text": "la preuve porte sur la fonction abstraite ; GNATprove vérifie aussi l'ordre des règles",
+              "explanation": "GNATprove n’analyse pas les règles iptables ni leur ordre."
+            },
+            {
+              "text": "la preuve porte sur la fonction abstraite ; la traduction en règles se vérifie à part",
+              "explanation": "GNATprove démontre que la fonction de décision abstraite, écrite en SPARK, respecte sa spécification. Les règles iptables sont un autre artefact, obtenu par traduction : un critère oublié suffit à diverger (question 29). La conformité de la configuration déployée se vérifie donc séparément."
+            },
+            {
+              "text": "la preuve porte sur le noyau Netfilter ; la traduction en règles se vérifie à part",
+              "explanation": "Le noyau Netfilter n’est pas l’objet de la preuve SPARK."
+            }
+          ],
+          "answer": 2,
+          "explanation": "GNATprove démontre que la fonction de décision abstraite, écrite en SPARK, respecte sa spécification. Les règles iptables sont un autre artefact, obtenu par traduction : un critère oublié suffit à diverger (question 29). La conformité de la configuration déployée se vérifie donc séparément.",
+          "concept": "Détection et politique",
+          "source": "Quiz 7, diapositive 109"
+        }
+      ]
+    },
+    "quiz8": {
+      "title": "Sécurité Web : CSRF, XSS, injection SQL et détournement de clic",
+      "label": "Quiz 8 · Chapitre 8",
+      "questions": [
+        {
+          "id": "ceg4799_quiz8_q01",
+          "question": "La figure montre les quatre acteurs d'une application Web. Lors d'une injection SQL, sur quelle flèche circule la requête piégée, et quel acteur l'a construite ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/quiz8-q01.png",
+            "alt": "Quatre acteurs d'une application Web : navigateur (affiche, exécute JS ; côté client) → flèche 1 (HTTP) → serveur HTTP (reçoit, renvoie) → flèche 2 (CGI / module) → application, programme PHP → flèche 3 (SQL) → base de données (comptes, données) ; côté serveur."
+          },
+          "options": [
+            {
+              "text": "la flèche 1 ; c'est le navigateur qui a assemblé la requête avec la saisie"
+            },
+            {
+              "text": "la flèche 3 ; c'est la base de données qui a assemblé la requête elle-même"
+            },
+            {
+              "text": "la flèche 3 ; c'est l'application qui a assemblé la requête avec la saisie",
+              "explanation": "La saisie voyage en HTTP (flèches 1 et 2), mais la requête SQL est construite par le programme PHP et envoyée à la base : flèche 3."
+            },
+            {
+              "text": "la flèche 2 ; c'est le serveur HTTP qui a assemblé la requête avec la saisie"
+            }
+          ],
+          "answer": 2,
+          "explanation": "La saisie voyage en HTTP (flèches 1 et 2), mais la requête SQL est construite par le programme PHP et envoyée à la base : flèche 3.",
+          "concept": "Le Web : acteurs, témoins et politique de même origine",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q02",
+          "question": "Un script de la page d'origine indiquée dans la figure charge les quatre adresses du tableau. Laquelle a la MÊME origine que la page ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q07.png",
+            "alt": "Page d'origine http://www.bank32.com/a.html (port 80 par défaut). Adresses chargées : (1) http://www.bank32.com/compte/solde.html; (2) https://www.bank32.com/a.html; (3) http://bank32.com/a.html; (4) http://www.bank32.com:8080/a.html."
+          },
+          "options": [
+            {
+              "text": "l'adresse (4) : le protocole et l'hôte sont identiques, le port ne compte pas"
+            },
+            {
+              "text": "l'adresse (1) : seul le chemin change, protocole, hôte et port sont identiques",
+              "explanation": "Origine = protocole + hôte + port. (2) change le protocole, (3) change l'hôte, (4) change le port ; le chemin, lui, ne fait pas partie de l'origine."
+            },
+            {
+              "text": "l'adresse (3) : le domaine bank32.com est le même, avec ou sans le préfixe www"
+            },
+            {
+              "text": "l'adresse (2) : le nom d'hôte est identique, et c'est lui qui définit l'origine"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Origine = protocole + hôte + port. (2) change le protocole, (3) change l'hôte, (4) change le port ; le chemin, lui, ne fait pas partie de l'origine.",
+          "concept": "Le Web : acteurs, témoins et politique de même origine",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q03",
+          "question": "Dans la figure, un script d'une page de bank32 envoie une requête Ajax à bank99, un autre site. Que fait exactement la politique de même origine (SOP) ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/quiz8-q03.png",
+            "alt": "Diagramme entre la page de bank32 (script dans le navigateur) et le serveur bank99 (un AUTRE site) : (1) requête Ajax + témoins de bank99 ; (2) réponse HTTP ; (3) « le script lit la réponse ? »."
+          },
+          "options": [
+            {
+              "text": "la requête est bloquée dès l'étape 1 : elle ne quitte jamais le navigateur de l'utilisateur"
+            },
+            {
+              "text": "les trois étapes réussissent, mais les témoins de bank99 sont retirés de la requête à l'étape 1 par le navigateur"
+            },
+            {
+              "text": "la requête part (étape 1), mais le serveur bank99 refuse de répondre : l'étape 2 n'a pas lieu"
+            },
+            {
+              "text": "la requête part (étape 1) et la réponse revient (étape 2), mais la lecture (étape 3) est bloquée",
+              "explanation": "La SOP interdit au script de LIRE la réponse d'une autre origine ; elle n'empêche ni l'envoi de la requête ni le retour de la réponse. C'est pourquoi elle n'arrête pas le CSRF."
+            }
+          ],
+          "answer": 3,
+          "explanation": "La SOP interdit au script de LIRE la réponse d'une autre origine ; elle n'empêche ni l'envoi de la requête ni le retour de la réponse. C'est pourquoi elle n'arrête pas le CSRF.",
+          "concept": "Le Web : acteurs, témoins et politique de même origine",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q04",
+          "question": "Le serveur bank99 ajoute à chacune de ses réponses l'en-tête indiqué en haut de la figure. Quel script pourra lire la réponse qu'il reçoit ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q02.png",
+            "alt": "Diagramme de séquence. Chaque réponse de bank99 porte Access-Control-Allow-Origin: http://www.bank32.com. (1) le script de la page de bank32 envoie une requête Ajax au serveur bank99; (2) réponse avec l'en-tête; (3) le script de la page d'attacker32 envoie une requête Ajax; (4) réponse avec le même en-tête."
+          },
+          "options": [
+            {
+              "text": "seulement celui d'attacker32 (étape 4) ; bank32 est déjà de la même origine que bank99"
+            },
+            {
+              "text": "seulement celui de bank32 (étape 2) ; le navigateur bloque la lecture à l'étape 4",
+              "explanation": "CORS : le serveur désigne l'origine autorisée dans Access-Control-Allow-Origin ; le navigateur n'ouvre la lecture qu'à cette origine (bank32) et la refuse aux autres."
+            },
+            {
+              "text": "les deux scripts : l'en-tête ouvre la lecture à toutes les origines sans distinction"
+            },
+            {
+              "text": "aucun des deux : seule une origine identique à celle de bank99 peut lire la réponse"
+            }
+          ],
+          "answer": 1,
+          "explanation": "CORS : le serveur désigne l'origine autorisée dans Access-Control-Allow-Origin ; le navigateur n'ouvre la lecture qu'à cette origine (bank32) et la refuse aux autres.",
+          "concept": "Le Web : acteurs, témoins et politique de même origine",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q05",
+          "question": "Le diagramme montre les quatre étapes du témoin de session. Quels sont les en-têtes HTTP désignés par X (étape 2) et par Y (étape 4) ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q11.png",
+            "alt": "Diagramme entre le navigateur d'Alice et www.bank32.com : (1) connexion avec nom et mot de passe; (2) le serveur répond avec l'en-tête X : session=4f8a…; (3) le navigateur range le témoin; (4) le navigateur envoie l'en-tête Y : session=4f8a… à chaque requête; réponse « c'est Alice », page privée."
+          },
+          "options": [
+            {
+              "text": "X = Cookie, émis par le serveur ; Y = Set-Cookie, renvoyé par le navigateur"
+            },
+            {
+              "text": "X = Set-Cookie, émis par le serveur ; Y = Referer, renvoyé par le navigateur"
+            },
+            {
+              "text": "X = Set-Cookie, émis par le serveur ; Y = Cookie, renvoyé par le navigateur",
+              "explanation": "Le serveur dépose le témoin par Set-Cookie ; le navigateur le range puis le joint automatiquement, dans l'en-tête Cookie, à chaque requête vers ce site."
+            },
+            {
+              "text": "X = Origin, émis par le serveur ; Y = Cookie, renvoyé par le navigateur"
+            }
+          ],
+          "answer": 2,
+          "explanation": "Le serveur dépose le témoin par Set-Cookie ; le navigateur le range puis le joint automatiquement, dans l'en-tête Cookie, à chaque requête vers ce site.",
+          "concept": "Le Web : acteurs, témoins et politique de même origine",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q06",
+          "question": "Dans la figure, les pages de journal.com et de magasin.com contiennent la même image hébergée par pub.com. Qu'apprend pub.com, et grâce à quoi ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/quiz8-q06.png",
+            "alt": "Les pages de journal.com et de magasin.com contiennent chacune <img src=\"http://pub.com/p.gif\"> ; chacune déclenche GET p.gif + Cookie: id=77c2… vers pub.com, qui a déposé le témoin id=77c2…."
+          },
+          "options": [
+            {
+              "text": "que le même navigateur a visité les deux sites, grâce à son témoin tiers id=77c2…",
+              "explanation": "Le témoin de pub.com est un témoin tiers : il est joint à toute requête vers pub.com, quel que soit le site visité, ce qui permet le pistage d'un site à l'autre."
+            },
+            {
+              "text": "que deux navigateurs différents ont visité les sites, grâce au témoin de session propre à chacun"
+            },
+            {
+              "text": "le mot de passe saisi sur les deux sites, grâce à son témoin tiers id=77c2…"
+            },
+            {
+              "text": "le contenu des pages des deux sites, grâce à la politique de même origine"
+            }
+          ],
+          "answer": 0,
+          "explanation": "Le témoin de pub.com est un témoin tiers : il est joint à toute requête vers pub.com, quel que soit le site visité, ce qui permet le pistage d'un site à l'autre.",
+          "concept": "Le Web : acteurs, témoins et politique de même origine",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q07",
+          "question": "Un navigateur envoie les deux requêtes ci-dessous. Où se trouvent les paramètres dans chaque cas, et lequel des deux reste visible dans l'adresse et l'historique ?",
+          "code": "(1) GET /transfert.php?vers=3220&montant=500 HTTP/1.1\n    Host: www.bank32.com\n\n(2) POST /transfert.php HTTP/1.1\n    Host: www.bank32.com\n\n    vers=3220&montant=500",
+          "options": [
+            {
+              "text": "(1) dans le corps de la requête, (2) dans l'adresse ; ceux de (2) restent visibles"
+            },
+            {
+              "text": "(1) et (2) dans l'adresse ; les paramètres des deux requêtes restent visibles"
+            },
+            {
+              "text": "(1) dans l'adresse, (2) dans un témoin de session ; ceux de (2) restent visibles"
+            },
+            {
+              "text": "(1) dans l'adresse, (2) dans le corps de la requête ; ceux de (1) restent visibles",
+              "explanation": "GET place les paramètres dans l'adresse (visibles, mis en signet, journalisés) ; POST les place dans le corps de la requête."
+            }
+          ],
+          "answer": 3,
+          "explanation": "GET place les paramètres dans l'adresse (visibles, mis en signet, journalisés) ; POST les place dans le corps de la requête.",
+          "concept": "Le Web : acteurs, témoins et politique de même origine",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q08",
+          "question": "Le diagramme résume une attaque CSRF. Pourquoi la banque exécute-t-elle l'action demandée à l'étape 4 ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q05.png",
+            "alt": "Diagramme CSRF entre la banque, le navigateur de la victime et le site piégé : (1) connexion, session active; (2) visite de la page piégée; (3) la page déclenche une requête; (4) requête forgée vers la banque; (5) « c'est bien elle », action exécutée."
+          },
+          "options": [
+            {
+              "text": "l'attaquant a deviné le mot de passe de la victime avant la visite de l'étape 2 et s'est connecté"
+            },
+            {
+              "text": "l'attaquant a volé le témoin de session à l'étape 3 et le rejoue lui-même"
+            },
+            {
+              "text": "le navigateur joint le témoin de session à la requête forgée, comme à toute requête",
+              "explanation": "L'attaquant ne voit jamais le témoin : c'est le navigateur de la victime qui l'ajoute automatiquement à la requête intersite. Le serveur ne distingue pas cette requête d'une requête légitime."
+            },
+            {
+              "text": "le site piégé a lu la page de la banque à l'étape 3 pour en copier le contenu"
+            }
+          ],
+          "answer": 2,
+          "explanation": "L'attaquant ne voit jamais le témoin : c'est le navigateur de la victime qui l'ajoute automatiquement à la requête intersite. Le serveur ne distingue pas cette requête d'une requête légitime.",
+          "concept": "Falsification de requête intersite (CSRF)",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q09",
+          "question": "La page de l'attaquant contient la balise ci-dessous. La victime est connectée à bank32 et ouvre cette page. Que se passe-t-il ?",
+          "code": "<img src=\"http://www.bank32.com/transfert.php?vers=3220&montant=500\"\n     width=\"1\" height=\"1\">",
+          "options": [
+            {
+              "text": "le navigateur envoie un GET à bank32 sans le témoin : le virement est refusé"
+            },
+            {
+              "text": "le navigateur bloque la balise, car la politique de même origine interdit l'envoi"
+            },
+            {
+              "text": "le navigateur affiche l'image de bank32, mais aucune requête ne quitte la page"
+            },
+            {
+              "text": "le navigateur envoie un GET à bank32 avec le témoin : le virement est exécuté",
+              "explanation": "Pour charger l'« image », le navigateur émet une requête GET intersite, témoins compris. Le service agit sur un simple GET : l'action est exécutée."
+            }
+          ],
+          "answer": 3,
+          "explanation": "Pour charger l'« image », le navigateur émet une requête GET intersite, témoins compris. Le service agit sur un simple GET : l'action est exécutée.",
+          "concept": "Falsification de requête intersite (CSRF)",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q10",
+          "question": "Le service visé n'accepte que POST. La page de l'attaquant contient le code ci-dessous. Quel est le rôle de la dernière ligne ?",
+          "code": "<form id=\"f\" method=\"POST\" action=\"http://www.bank32.com/transfert.php\">\n  <input type=\"hidden\" name=\"vers\" value=\"3220\">\n  <input type=\"hidden\" name=\"montant\" value=\"500\">\n</form>\n<script> document.getElementById(\"f\").submit(); </script>",
+          "options": [
+            {
+              "text": "demander à la victime de confirmer le virement avant de l'envoyer"
+            },
+            {
+              "text": "soumettre le formulaire caché dès le chargement, sans aucun clic de la victime",
+              "explanation": "Une balise img ne produit que des GET ; pour un POST, l'attaquant crée un formulaire à champs cachés et le fait soumettre par JavaScript au chargement de la page."
+            },
+            {
+              "text": "chiffrer les champs cachés avant l'envoi, pour contourner le filtrage"
+            },
+            {
+              "text": "lire la réponse de bank32 pour récupérer le jeton secret de la victime connectée au site"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Une balise img ne produit que des GET ; pour un POST, l'attaquant crée un formulaire à champs cachés et le fait soumettre par JavaScript au chargement de la page.",
+          "concept": "Falsification de requête intersite (CSRF)",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q11",
+          "question": "Complétez la ligne SameSite=Lax du tableau : le témoin est-il joint dans les cas (a), (b) et (c) ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q01.png",
+            "alt": "Tableau : témoin joint ou non à une requête intersite selon SameSite. Strict : non joint pour (a) lien suivi en GET, (b) formulaire POST auto-soumis d'un site tiers et (c) image chargée par un site tiers. Lax : trois cases à compléter. Sans attribut SameSite : joint dans les trois cas."
+          },
+          "options": [
+            {
+              "text": "(a) joint, (b) non joint, (c) non joint",
+              "explanation": "Lax : le témoin n'est joint à une requête intersite que lorsque l'utilisateur suit un lien (navigation GET). Les formulaires POST et les images de sites tiers partent sans témoin."
+            },
+            {
+              "text": "(a) non joint, (b) joint, (c) joint"
+            },
+            {
+              "text": "(a) joint, (b) joint, (c) non joint"
+            },
+            {
+              "text": "(a) non joint, (b) non joint, (c) joint"
+            }
+          ],
+          "answer": 0,
+          "explanation": "Lax : le témoin n'est joint à une requête intersite que lorsque l'utilisateur suit un lien (navigation GET). Les formulaires POST et les images de sites tiers partent sans témoin.",
+          "concept": "Falsification de requête intersite (CSRF)",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q12",
+          "question": "Le diagramme montre la défense par jeton secret. Que se passe-t-il à l'étape 3, et quelle en est la conséquence à l'étape 4 ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/quiz8-q12.png",
+            "alt": "Diagramme entre le serveur, le navigateur (page légitime) et la page piégée (autre origine) : (1) page + jeton caché ; (2) requête + témoin + jeton, acceptée ; (3) lecture du jeton : ? ; (4) requête + témoin, sans jeton, refusée."
+          },
+          "options": [
+            {
+              "text": "la lecture réussit, mais le jeton expire aussitôt ; la requête sans jeton est rejetée"
+            },
+            {
+              "text": "la lecture est bloquée par le témoin SameSite ; la requête sans témoin est rejetée"
+            },
+            {
+              "text": "la lecture est bloquée par la politique de même origine ; la requête sans jeton est rejetée",
+              "explanation": "La page piégée est d'une autre origine : elle ne peut pas lire le jeton placé dans la page légitime. Sa requête arrive avec le témoin mais sans jeton valide, et le serveur la rejette."
+            },
+            {
+              "text": "la lecture est bloquée par la politique de même origine ; la requête est quand même acceptée"
+            }
+          ],
+          "answer": 2,
+          "explanation": "La page piégée est d'une autre origine : elle ne peut pas lire le jeton placé dans la page légitime. Sa requête arrive avec le témoin mais sans jeton valide, et le serveur la rejette.",
+          "concept": "Falsification de requête intersite (CSRF)",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q13",
+          "question": "Le tableau compare les trois défenses contre le CSRF. Par quoi faut-il remplacer le « ? » de la défense (1) ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/quiz8-q13.png",
+            "alt": "Tableau des défenses contre le CSRF (défense, qui agit, principe, fiabilité) : (1) en-tête Referer, navigateur, indique la page d'où part la requête, « ? » ; (2) témoin SameSite, navigateur, ne joint pas le témoin en intersite, bonne base ; (3) jeton secret, serveur, valeur aléatoire exigée au retour, la référence."
+          },
+          "options": [
+            {
+              "text": "nulle : l'en-tête n'est jamais envoyé par les navigateurs lors d'une requête intersite"
+            },
+            {
+              "text": "faible : l'en-tête peut être supprimé pour protéger la vie privée, il ne suffit pas seul",
+              "explanation": "Le Referer indique la page d'où part la requête, mais il est souvent retiré (vie privée) ; le cours recommande jeton secret + témoin SameSite, le Referer seul ne suffisant pas."
+            },
+            {
+              "text": "forte : l'en-tête est signé par le serveur, l'attaquant ne peut donc pas le falsifier"
+            },
+            {
+              "text": "forte : l'en-tête est chiffré par le navigateur avec la clé de session de la victime"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Le Referer indique la page d'où part la requête, mais il est souvent retiré (vie privée) ; le cours recommande jeton secret + témoin SameSite, le Referer seul ne suffisant pas.",
+          "concept": "Falsification de requête intersite (CSRF)",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q14",
+          "question": "Dans Elgg, le jeton __elgg_token est l'empreinte MD5 de quatre éléments (secret du site, horodatage, identifiant de session, chaîne aléatoire). MD5 produit 128 bits. Combien de caractères hexadécimaux le jeton compte-t-il, et pourquoi l'attaquant ne peut-il pas le calculer ?",
+          "options": [
+            {
+              "text": "32 caractères ; il ignore le secret du site et l'identifiant de session",
+              "explanation": "128 bits ÷ 4 bits par chiffre hexadécimal = 32 caractères. L'horodatage __elgg_ts est envoyé en clair ; ce sont le secret du site et l'identifiant de session qui manquent à l'attaquant."
+            },
+            {
+              "text": "64 caractères ; il ignore l'algorithme utilisé pour l'empreinte"
+            },
+            {
+              "text": "32 caractères ; il ignore l'horodatage, seul élément tenu secret"
+            },
+            {
+              "text": "16 caractères ; il ignore le secret du site et l'identifiant de session"
+            }
+          ],
+          "answer": 0,
+          "explanation": "128 bits ÷ 4 bits par chiffre hexadécimal = 32 caractères. L'horodatage __elgg_ts est envoyé en clair ; ce sont le secret du site et l'identifiant de session qui manquent à l'attaquant.",
+          "concept": "Falsification de requête intersite (CSRF)",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q15",
+          "question": "De quel type d'attaque le diagramme montre-t-il le déroulement ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/quiz8-q15.png",
+            "alt": "Diagramme entre l'attaquant, le navigateur de la victime et le site vulnérable (page de recherche) : (1) lien piégé (courriel, message) ; (2) clic : la saisie part dans l'adresse ; (3) « résultats pour : [saisie] » ; (4) le code de la saisie s'exécute."
+          },
+          "options": [
+            {
+              "text": "injection SQL : la saisie modifie la requête envoyée à la base de données"
+            },
+            {
+              "text": "XSS réfléchi : le code vient de la requête et le site le renvoie aussitôt dans la page",
+              "explanation": "Le code n'est pas enregistré : il est dans le lien, part dans la requête (étape 2) et revient recopié dans la page de résultats (étape 3), où le navigateur l'exécute."
+            },
+            {
+              "text": "CSRF : la page de l'attaquant fait émettre une requête par le navigateur"
+            },
+            {
+              "text": "XSS stocké : le code est enregistré dans la base et servi à tous les visiteurs du site visé"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Le code n'est pas enregistré : il est dans le lien, part dans la requête (étape 2) et revient recopié dans la page de résultats (étape 3), où le navigateur l'exécute.",
+          "concept": "Script intersite (XSS)",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q16",
+          "question": "Par rapport à l'attaque de la question précédente, pourquoi l'attaque de ce diagramme est-elle plus dangereuse ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/quiz8-q16.png",
+            "alt": "Diagramme entre l'attaquant, le site vulnérable (profils) et les visiteurs : (1) profil contenant du code ; (2) enregistré dans la base ; (3) « montre-moi ce profil » ; (4) profil + code de l'attaquant, exécuté chez chaque visiteur."
+          },
+          "options": [
+            {
+              "text": "le code est conservé par le site et s'exécute chez tout visiteur, sans lien à cliquer",
+              "explanation": "XSS stocké (persistant) : le code est enregistré (étape 2) puis servi à chaque visiteur du profil (étape 4) ; aucune ingénierie sociale n'est nécessaire."
+            },
+            {
+              "text": "le code est chiffré dans la base, ce qui empêche tout filtrage par le serveur"
+            },
+            {
+              "text": "le code ne touche qu'une victime, mais avec les privilèges de l'administrateur"
+            },
+            {
+              "text": "le code s'exécute sur le serveur et non dans le navigateur des visiteurs du site vulnérable"
+            }
+          ],
+          "answer": 0,
+          "explanation": "XSS stocké (persistant) : le code est enregistré (étape 2) puis servi à chaque visiteur du profil (étape 4) ; aucune ingénierie sociale n'est nécessaire.",
+          "concept": "Script intersite (XSS)",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q17",
+          "question": "Le ver XSS de la figure se propage : chaque profil contaminé contamine 3 nouveaux profils à la génération suivante. Combien de NOUVEAUX profils sont contaminés à la génération 3, et combien le sont au total (générations 1 à 3, sans compter Samy) ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q10.png",
+            "alt": "Arbre de propagation du ver : Samy (génération 0) contamine 3 profils (génération 1), qui en contaminent chacun 3 (9 à la génération 2); « génération 3 ? »."
+          },
+          "options": [
+            {
+              "text": "27 nouveaux profils, 39 au total",
+              "explanation": "Croissance exponentielle : 3, 9, puis 3³ = 27 nouveaux profils ; total = 3 + 9 + 27 = 39."
+            },
+            {
+              "text": "27 nouveaux profils, 27 au total"
+            },
+            {
+              "text": "81 nouveaux profils, 120 au total"
+            },
+            {
+              "text": "9 nouveaux profils, 12 au total"
+            }
+          ],
+          "answer": 0,
+          "explanation": "Croissance exponentielle : 3, 9, puis 3³ = 27 nouveaux profils ; total = 3 + 9 + 27 = 39.",
+          "concept": "Script intersite (XSS)",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q18",
+          "question": "Le site applique l'encodage du tableau à tout ce qu'il recopie dans une page. Un visiteur saisit le commentaire ci-dessous. Qu'écrit le site dans la page, et que fait le navigateur ?",
+          "code": "<script>alert(1)</script>",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q13.png",
+            "alt": "Encodage de sortie (htmlspecialchars) : < devient &lt;, > devient &gt;, \" devient &quot; et & devient &amp;."
+          },
+          "options": [
+            {
+              "text": "&lt;script&gt;alert(1)&lt;/script&gt; ; il décode puis exécute le script comme une balise"
+            },
+            {
+              "text": "&lt;script&gt;alert(1)&lt;/script&gt; ; il affiche le texte sans rien exécuter",
+              "explanation": "L'encodage remplace < par &lt; et > par &gt; : le navigateur affiche les caractères au lieu d'y voir une balise ; la saisie reste une donnée."
+            },
+            {
+              "text": "<script>alert(1)</script> ; il affiche le texte sans rien exécuter"
+            },
+            {
+              "text": "alert(1) ; les balises sont retirées et l'appel s'exécute quand même"
+            }
+          ],
+          "answer": 1,
+          "explanation": "L'encodage remplace < par &lt; et > par &gt; : le navigateur affiche les caractères au lieu d'y voir une balise ; la saisie reste une donnée.",
+          "concept": "Script intersite (XSS)",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q19",
+          "question": "La page est servie avec la politique CSP du haut de la figure. Parmi les cinq scripts numérotés, lesquels le navigateur exécute-t-il ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q14.png",
+            "alt": "Politique : Content-Security-Policy: default-src 'self'; script-src 'self' https://apis.google.com 'nonce-34fo3er92d'. Scripts : (1) <script src=\"/js/app.js\">; (2) <script src=\"https://apis.google.com/api.js\">; (3) <script nonce=\"34fo3er92d\"> initialiser(); (4) <script> envoyer(document.cookie); (5) <script src=\"https://cdn.exemple.net/lib.js\">."
+          },
+          "options": [
+            {
+              "text": "les scripts (1), (2), (3) et (5)"
+            },
+            {
+              "text": "les cinq scripts, de (1) à (5)"
+            },
+            {
+              "text": "les scripts (1) et (2) seulement"
+            },
+            {
+              "text": "les scripts (1), (2) et (3) seulement",
+              "explanation": "(1) vient de 'self', (2) d'une source autorisée, (3) porte le bon nonce. (4) est un script en ligne sans nonce — typiquement le code injecté — et (5) vient d'une source non listée : tous deux sont bloqués."
+            }
+          ],
+          "answer": 3,
+          "explanation": "(1) vient de 'self', (2) d'une source autorisée, (3) porte le bon nonce. (4) est un script en ligne sans nonce — typiquement le code injecté — et (5) vient d'une source non listée : tous deux sont bloqués.",
+          "concept": "Script intersite (XSS)",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q20",
+          "question": "La figure oppose deux situations. Dans laquelle la lecture du jeton secret réussit-elle, et qu'en déduit-on ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/quiz8-q20.png",
+            "alt": "Situation 1 : la page de l'attaquant (autre origine) tente de lire le jeton secret de la page du site. Situation 2 : du code injecté dans la page du site tente de lire le jeton secret de cette même page."
+          },
+          "options": [
+            {
+              "text": "dans les deux situations : le jeton secret n'arrête ni le CSRF ni le XSS"
+            },
+            {
+              "text": "dans la situation 1 seulement : le jeton secret arrête le XSS, mais pas le CSRF"
+            },
+            {
+              "text": "dans la situation 2 seulement : le jeton secret arrête le CSRF, mais pas le XSS",
+              "explanation": "Situation 1 (CSRF) : la page de l'attaquant est d'une autre origine, la SOP bloque la lecture. Situation 2 (XSS) : le code injecté s'exécute DANS la page du site, donc avec son origine ; il lit le jeton et peut forger des requêtes valides."
+            },
+            {
+              "text": "dans aucune des deux : le jeton secret arrête à la fois le CSRF et le XSS"
+            }
+          ],
+          "answer": 2,
+          "explanation": "Situation 1 (CSRF) : la page de l'attaquant est d'une autre origine, la SOP bloque la lecture. Situation 2 (XSS) : le code injecté s'exécute DANS la page du site, donc avec son origine ; il lit le jeton et peut forger des requêtes valides.",
+          "concept": "Script intersite (XSS)",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q21",
+          "question": "Le tableau compare deux attaques sans les nommer. Quelles sont l'attaque X et l'attaque Y ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/quiz8-q21.png",
+            "alt": "Tableau comparant l'attaque X et l'attaque Y. Où s'exécute le code de l'attaquant ? X : dans une page d'un AUTRE site ; Y : dans la page du site CIBLE. Faut-il une faille du site ? X : non, comportement normal des témoins ; Y : oui, saisie recopiée sans encodage. Le jeton secret protège-t-il ? X : oui ; Y : non."
+          },
+          "options": [
+            {
+              "text": "X = CSRF et Y = XSS",
+              "explanation": "CSRF : le code de l'attaquant reste dans une page tierce et abuse de la confiance du serveur envers le navigateur. XSS : le code s'exécute dans la page du site cible, à cause d'une saisie recopiée sans encodage."
+            },
+            {
+              "text": "X = XSS et Y = CSRF"
+            },
+            {
+              "text": "X = détournement de clic et Y = CSRF"
+            },
+            {
+              "text": "X = CSRF et Y = injection SQL"
+            }
+          ],
+          "answer": 0,
+          "explanation": "CSRF : le code de l'attaquant reste dans une page tierce et abuse de la confiance du serveur envers le navigateur. XSS : le code s'exécute dans la page du site cible, à cause d'une saisie recopiée sans encodage.",
+          "concept": "Script intersite (XSS)",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q22",
+          "question": "On exécute la requête ci-dessous sur la table employee de la figure. Combien de lignes retourne-t-elle ?",
+          "code": "SELECT Name FROM employee WHERE Salary > 80000;",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q04.png",
+            "alt": "Table employee (base dbtest), colonnes ID, Name, EID, Salary, Password : 1 Alice EID5000 80000 paswd123; 2 Bob EID5001 82000 paswd456; 3 Charlie EID5002 75000 paswd789; 4 Dana EID5003 91000 paswd321; 5 Eve EID5004 68000 paswd654."
+          },
+          "options": [
+            {
+              "text": "1 ligne : Dana seulement"
+            },
+            {
+              "text": "5 lignes : toute la table"
+            },
+            {
+              "text": "3 lignes : Alice, Bob et Dana"
+            },
+            {
+              "text": "2 lignes : Bob et Dana",
+              "explanation": "Salary > 80000 est strict : 82000 (Bob) et 91000 (Dana) ; Alice, à 80000 exactement, est exclue."
+            }
+          ],
+          "answer": 3,
+          "explanation": "Salary > 80000 est strict : 82000 (Bob) et 91000 (Dana) ; Alice, à 80000 exactement, est exclue.",
+          "concept": "Injection SQL",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q23",
+          "question": "Le programme construit la requête ci-dessous. Dans le champ EID, l'attaquant saisit exactement : ' OR 1=1 # (le mot de passe est laissé vide). Combien de lignes de la table de la figure sont retournées, et pourquoi ?",
+          "code": "$sql = \"SELECT Name, Salary FROM employee\n        WHERE eid='$eid' AND password='$pwd'\";",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q04.png",
+            "alt": "Table employee (base dbtest), colonnes ID, Name, EID, Salary, Password : 1 Alice EID5000 80000 paswd123; 2 Bob EID5001 82000 paswd456; 3 Charlie EID5002 75000 paswd789; 4 Dana EID5003 91000 paswd321; 5 Eve EID5004 68000 paswd654."
+          },
+          "options": [
+            {
+              "text": "5 lignes : l'apostrophe ferme la chaîne, OR 1=1 est toujours vrai et # efface la suite",
+              "explanation": "La requête devient … WHERE eid='' OR 1=1 #' AND password='' : la condition est vraie pour chaque ligne et le contrôle du mot de passe est mis en commentaire."
+            },
+            {
+              "text": "1 ligne : seule la première ligne satisfait la condition OR 1=1"
+            },
+            {
+              "text": "0 ligne : aucun employé n'a pour identifiant la chaîne ' OR 1=1 # saisie par l'attaquant"
+            },
+            {
+              "text": "5 lignes : le caractère # remplace le mot de passe de chaque employé"
+            }
+          ],
+          "answer": 0,
+          "explanation": "La requête devient … WHERE eid='' OR 1=1 #' AND password='' : la condition est vraie pour chaque ligne et le contrôle du mot de passe est mis en commentaire.",
+          "concept": "Injection SQL",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q24",
+          "question": "Alice (EID5000) modifie son surnom par le formulaire. Le programme construit la requête ci-dessous. Elle saisit : Ali', Salary='95000 Que devient la table ?",
+          "code": "$sql = \"UPDATE employee SET Name='$name' WHERE eid='EID5000'\";",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q04.png",
+            "alt": "Table employee (base dbtest), colonnes ID, Name, EID, Salary, Password : 1 Alice EID5000 80000 paswd123; 2 Bob EID5001 82000 paswd456; 3 Charlie EID5002 75000 paswd789; 4 Dana EID5003 91000 paswd321; 5 Eve EID5004 68000 paswd654."
+          },
+          "options": [
+            {
+              "text": "seul le nom change : il vaut maintenant Ali', Salary='95000"
+            },
+            {
+              "text": "le salaire d'Alice passe à 95000 ; les autres lignes ne changent pas",
+              "explanation": "La requête devient UPDATE employee SET Name='Ali', Salary='95000' WHERE eid='EID5000' : la saisie a ajouté une colonne à modifier ; la clause WHERE reste en place et limite l'effet à la ligne d'Alice."
+            },
+            {
+              "text": "la requête échoue : une instruction UPDATE ne modifie qu'une seule colonne"
+            },
+            {
+              "text": "le salaire de tous les employés passe à 95000, la clause WHERE étant effacée"
+            }
+          ],
+          "answer": 1,
+          "explanation": "La requête devient UPDATE employee SET Name='Ali', Salary='95000' WHERE eid='EID5000' : la saisie a ajouté une colonne à modifier ; la clause WHERE reste en place et limite l'effet à la ligne d'Alice.",
+          "concept": "Injection SQL",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q25",
+          "question": "La figure classe les dégâts d'une injection SQL en trois niveaux. L'attaquant saisit : a'; DROP TABLE employee; # Quel niveau vise-t-il, et que se passe-t-il si le programme appelle $conn->query($sql) ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/quiz8-q25.png",
+            "alt": "Trois niveaux de dégâts d'une injection SQL, par gravité croissante : (1) LIRE, voir ce qu'on ne devrait pas voir (instruction visée : SELECT) ; (2) MODIFIER, changer ce qu'on ne devrait pas changer (UPDATE) ; (3) DÉTRUIRE, faire exécuter un autre ordre après le premier (instructions multiples)."
+          },
+          "options": [
+            {
+              "text": "le niveau (1) ; l'attaque réussit, car query() retourne la table avant de la détruire"
+            },
+            {
+              "text": "le niveau (3) ; l'attaque réussit, car query() exécute toutes les instructions"
+            },
+            {
+              "text": "le niveau (2) ; l'attaque échoue, car query() refuse toute instruction UPDATE"
+            },
+            {
+              "text": "le niveau (3) ; l'attaque échoue, car query() n'exécute qu'une seule instruction",
+              "explanation": "Ajouter une seconde instruction (ici DROP TABLE) est le niveau « détruire ». L'API query() de mysqli bloque les instructions multiples ; elles ne passent qu'avec multi_query(), à proscrire."
+            }
+          ],
+          "answer": 3,
+          "explanation": "Ajouter une seconde instruction (ici DROP TABLE) est le niveau « détruire ». L'API query() de mysqli bloque les instructions multiples ; elles ne passent qu'avec multi_query(), à proscrire.",
+          "concept": "Injection SQL",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q26",
+          "question": "La figure montre une instruction préparée. L'attaquant saisit de nouveau ' OR 1=1 # comme identifiant. Combien de lignes sont retournées, et pourquoi ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q12.png",
+            "alt": "L'application PHP envoie à MySQL, par le canal (1), le texte SELECT … WHERE eid= ? AND password= ?, puis, par le canal (2), valeur 1 = [saisie] et valeur 2 = [saisie]."
+          },
+          "options": [
+            {
+              "text": "5 lignes : la saisie est exécutée par la base dès son arrivée par le canal (2)"
+            },
+            {
+              "text": "0 ligne : la saisie voyage par le canal (2) et n'est comparée que comme une valeur",
+              "explanation": "Le code (canal 1) est envoyé et compilé d'abord, avec des « ? » ; les données (canal 2) arrivent ensuite et ne sont jamais interprétées comme du SQL. Aucun employé n'a l'identifiant ' OR 1=1 #."
+            },
+            {
+              "text": "0 ligne : la saisie est chiffrée avant d'être envoyée par le canal (1) vers la base MySQL"
+            },
+            {
+              "text": "5 lignes : la saisie est recopiée dans le texte de la requête du canal (1)"
+            }
+          ],
+          "answer": 1,
+          "explanation": "Le code (canal 1) est envoyé et compilé d'abord, avec des « ? » ; les données (canal 2) arrivent ensuite et ne sont jamais interprétées comme du SQL. Aucun employé n'a l'identifiant ' OR 1=1 #.",
+          "concept": "Injection SQL",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q27",
+          "question": "La figure montre un détournement de clic. Quelle valeur de opacity l'attaquant donne-t-il à la couche (A), et quel bouton reçoit réellement le clic ?",
+          "figure": {
+            "src": "courses/ceg4799/figures/quiz8-q27.png",
+            "alt": "Détournement de clic : la couche (A), iframe de la page du site visé avec un bouton « J'aime » (opacity = ?), est placée au-dessus de la couche (B), page leurre de l'attaquant avec un bouton « Jouer ! » ; une flèche montre où arrive le clic de la victime."
+          },
+          "options": [
+            {
+              "text": "opacity = 1 : la couche (A) est opaque, et c'est « Jouer ! » qui reçoit le clic"
+            },
+            {
+              "text": "opacity = 0 : la couche (A) est invisible, et c'est « Jouer ! » qui reçoit le clic"
+            },
+            {
+              "text": "opacity = 0 : la couche (A) est invisible, et c'est « J'aime » qui reçoit le clic",
+              "explanation": "L'iframe du site visé est placée au-dessus du leurre et rendue transparente (opacity 0) : la victime voit « Jouer ! », mais clique sur le bouton de l'iframe, avec sa session active."
+            },
+            {
+              "text": "opacity = 1 : la couche (A) est invisible, et c'est « J'aime » qui reçoit le clic"
+            }
+          ],
+          "answer": 2,
+          "explanation": "L'iframe du site visé est placée au-dessus du leurre et rendue transparente (opacity 0) : la victime voit « Jouer ! », mais clique sur le bouton de l'iframe, avec sa session active.",
+          "concept": "Détournement de clic, iframes et assainissement des entrées",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q28",
+          "question": "La page de www.bank32.com est servie avec l'en-tête Content-Security-Policy: frame-ancestors 'self'. Complétez les cases (X) et (Y) du tableau.",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q08.png",
+            "alt": "Tableau de la page encadrée de www.bank32.com selon sa politique et le parent. frame-ancestors * : affichée avec un parent www.attacker32.com et avec un parent www.bank32.com. frame-ancestors 'self' : (X) pour attacker32, (Y) pour bank32. frame-ancestors www.attacker32.com : affichée pour attacker32, refusée pour bank32."
+          },
+          "options": [
+            {
+              "text": "(X) affichée, (Y) affichée"
+            },
+            {
+              "text": "(X) refusée, (Y) refusée"
+            },
+            {
+              "text": "(X) affichée, (Y) refusée"
+            },
+            {
+              "text": "(X) refusée, (Y) affichée",
+              "explanation": "'self' n'autorise comme parent que la même origine : bank32 peut encadrer sa propre page, attacker32 non. Le détournement de clic devient impossible."
+            }
+          ],
+          "answer": 3,
+          "explanation": "'self' n'autorise comme parent que la même origine : bank32 peut encadrer sa propre page, attacker32 non. Le détournement de clic devient impossible.",
+          "concept": "Détournement de clic, iframes et assainissement des entrées",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q29",
+          "question": "Dans la figure, la page parent P contient trois cadres. Parmi les six lectures suivantes, combien la politique de même origine autorise-t-elle ? P lit A, P lit B, P lit C, A lit B, A lit C, C lit A",
+          "figure": {
+            "src": "courses/ceg4799/figures/examen2-q03.png",
+            "alt": "Page parent P, origine attacker32, contenant trois cadres : cadre A (origine attacker32, « secret »), cadre B (origine attacker32, « secret ») et cadre C (origine bank32, « secret »)."
+          },
+          "options": [
+            {
+              "text": "4 lectures : P lit A, P lit B, P lit C et A lit B"
+            },
+            {
+              "text": "2 lectures : P lit A et P lit B"
+            },
+            {
+              "text": "3 lectures : P lit A, P lit B et A lit B",
+              "explanation": "P, A et B sont de la même origine (attacker32) et se lisent entre eux. C vient de bank32 : ni P ni A ne peuvent le lire, et C ne peut pas lire A. Encadrer une page ne donne pas accès à son contenu."
+            },
+            {
+              "text": "6 lectures : un parent et ses cadres se lisent tous"
+            }
+          ],
+          "answer": 2,
+          "explanation": "P, A et B sont de la même origine (attacker32) et se lisent entre eux. C vient de bank32 : ni P ni A ne peuvent le lire, et C ne peut pas lire A. Encadrer une page ne donne pas accès à son contenu.",
+          "concept": "Détournement de clic, iframes et assainissement des entrées",
+          "source": "Quiz 8, chapitre 8"
+        },
+        {
+          "id": "ceg4799_quiz8_q30",
+          "question": "Le validateur SPARK du cours est reproduit ci-dessous. Parmi les quatre chaînes suivantes, combien sont valides ? \"Alice2026\" \"bob_smith\" \"\" (vide) \"ABCDEFGHIJKLMNOPQ\" (17 lettres)",
+          "code": "Max : constant := 16;\n\nfunction Est_Permis (C : Character) return Boolean is\n   (C in 'A'..'Z' | 'a'..'z' | '0'..'9');\n\nfunction Est_Valide (S : String) return Boolean is\n   (S'Length in 1 .. Max and then\n    (for all I in S'Range => Est_Permis (S (I))));",
+          "options": [
+            {
+              "text": "2 chaînes : \"Alice2026\" et \"bob_smith\""
+            },
+            {
+              "text": "2 chaînes : \"Alice2026\" et la chaîne de 17 lettres"
+            },
+            {
+              "text": "3 chaînes : toutes sauf la chaîne vide"
+            },
+            {
+              "text": "1 chaîne : \"Alice2026\"",
+              "explanation": "Est_Valide exige une longueur de 1 à 16 et uniquement des lettres ou des chiffres. « _ » n'est pas permis, la chaîne vide a une longueur 0 et la dernière en a 17 > Max."
+            }
+          ],
+          "answer": 3,
+          "explanation": "Est_Valide exige une longueur de 1 à 16 et uniquement des lettres ou des chiffres. « _ » n'est pas permis, la chaîne vide a une longueur 0 et la dernière en a 17 > Max.",
+          "concept": "Détournement de clic, iframes et assainissement des entrées",
+          "source": "Quiz 8, chapitre 8"
+        }
+      ]
+    },
     "examen": {
       "title": "Examen de préparation — Partie I (QCM)",
       "label": "Examen de préparation",
@@ -4545,352 +6343,6 @@ window.COURSES.ceg4799 = {
     "examen2": {
       "title": "Examen de préparation du 7 décembre — Partie I (QCM)",
       "label": "Examen de préparation · 7 décembre",
-      "cheatSheet": {
-        "title": "Aide-mémoire et annexe",
-        "note": "Fournis avec l'examen de préparation. Formules seulement — aucune réponse n'est donnée.",
-        "sections": [
-          {
-            "title": "Risque",
-            "items": [
-              "risque = probabilité × impact"
-            ]
-          },
-          {
-            "title": "Permissions UNIX",
-            "items": [
-              "r = 4, w = 2, x = 1 ; valeur octale = propriétaire | groupe | autres (ex. rwx r-x --- = 750)",
-              "nouveau fichier = 666 privé des bits du umask ; nouveau répertoire = 777 privé des bits du umask",
-              "bits spéciaux : Set-UID = 4000, Set-GID = 2000, collant = 1000"
-            ]
-          },
-          {
-            "title": "Identités d'un processus",
-            "items": [
-              "RUID = UID de l'utilisateur qui lance ; EUID = UID du propriétaire si le bit Set-UID est posé, sinon RUID",
-              "le noyau contrôle les accès avec l'EUID"
-            ]
-          },
-          {
-            "title": "Tailles et dénombrements",
-            "items": [
-              "n bits → 2ⁿ valeurs ; nombre de chiffres hexadécimaux = nombre de bits ÷ 4 ; 1 octet = 8 bits",
-              "propagation à facteur k : nouveaux à la génération n = kⁿ ; total des générations 1 à n = k + k² + … + kⁿ"
-            ]
-          },
-          {
-            "title": "Mémoire et pile (x86, 32 bits)",
-            "items": [
-              "petit-boutiste : l'octet de poids faible est rangé à l'adresse la plus basse (0x12345678 → 78 56 34 12)",
-              "cadre d'appel : variables locales sous %ebp ; %ebp sauvegardé à $ebp ; adresse de retour à $ebp + 4 ; premier argument à $ebp + 8",
-              "distance entre deux adresses = différence de leurs valeurs hexadécimales (ex. 0x40 − 0x10 = 0x30 = 48)"
-            ]
-          },
-          {
-            "title": "printf",
-            "items": [
-              "%n range, dans l'entier dont l'adresse est fournie, le nombre de caractères déjà affichés",
-              "%.Nd affiche l'entier sur au moins N chiffres (complété par des zéros)"
-            ]
-          },
-          {
-            "title": "Web",
-            "items": [
-              "origine = protocole + hôte + port (ports par défaut : http 80, https 443)",
-              "entités HTML : < → &lt; > → &gt; \" → &quot; & → &amp;"
-            ]
-          },
-          {
-            "title": "Réseaux",
-            "items": [
-              "préfixe /p : nombre d'adresses = 2^(32 − p) ; hôtes utilisables = 2^(32 − p) − 2",
-              "fragmentation IP : position en octets = champ offset × 8",
-              "TCP : accusé de réception = numéro de séquence reçu + nombre d'octets reçus (SYN et FIN comptent pour 1)"
-            ]
-          },
-          {
-            "title": "Annexe — Fichiers de comptes",
-            "table": {
-              "headers": [
-                "Élément",
-                "Syntaxe"
-              ],
-              "rows": [
-                [
-                  "/etc/passwd",
-                  "nom:x:UID:GID:commentaire:répertoire:interpréteur"
-                ],
-                [
-                  "/etc/shadow (champ 2)",
-                  "$id$sel$condensé — id : 6 = SHA-512, y = yescrypt — ! ou * : pas de connexion"
-                ],
-                [
-                  "ls -l",
-                  "type + rwx propriétaire + rwx groupe + rwx autres — « + » final : ACL — « s » : Set-UID"
-                ]
-              ]
-            }
-          },
-          {
-            "title": "Annexe — Commandes de permissions et de privilèges",
-            "table": {
-              "headers": [
-                "Commande",
-                "Rôle"
-              ],
-              "rows": [
-                [
-                  "chmod 640 f   chmod u=rw,g=r,o= f",
-                  "fixer les permissions (octal ou symbolique)"
-                ],
-                [
-                  "chmod u+s f   chown root f",
-                  "poser le bit Set-UID ; changer le propriétaire"
-                ],
-                [
-                  "umask 027",
-                  "bits retirés aux fichiers et répertoires créés"
-                ],
-                [
-                  "getfacl f   setfacl -m u:nom:r f",
-                  "lire ou modifier une ACL"
-                ],
-                [
-                  "setcap cap_x+ep f   getcap f",
-                  "accorder ou afficher une capacité POSIX"
-                ],
-                [
-                  "%groupe ALL=(ALL) NOPASSWD: /chemin/cmd",
-                  "règle de /etc/sudoers"
-                ]
-              ]
-            }
-          },
-          {
-            "title": "Annexe — Capacités POSIX",
-            "table": {
-              "headers": [
-                "Capacité",
-                "Pouvoir accordé"
-              ],
-              "rows": [
-                [
-                  "CAP_NET_BIND_SERVICE",
-                  "écouter sur un port inférieur à 1024"
-                ],
-                [
-                  "CAP_NET_RAW",
-                  "ouvrir un socket brut"
-                ],
-                [
-                  "CAP_SYS_TIME",
-                  "régler l'horloge du système"
-                ],
-                [
-                  "CAP_CHOWN",
-                  "changer le propriétaire d'un fichier"
-                ]
-              ]
-            }
-          },
-          {
-            "title": "Annexe — Appels système",
-            "table": {
-              "headers": [
-                "Appel",
-                "Rôle"
-              ],
-              "rows": [
-                [
-                  "getuid()   geteuid()",
-                  "lire le RUID ; lire l'EUID"
-                ],
-                [
-                  "seteuid(uid)",
-                  "changer l'EUID seulement (réversible si l'UID sauvegardé le permet)"
-                ],
-                [
-                  "setuid(uid)",
-                  "exécuté en root : change RUID, EUID et UID sauvegardé (définitif)"
-                ],
-                [
-                  "execve(chemin, argv, envp)",
-                  "exécuter un programme avec l'environnement fourni"
-                ],
-                [
-                  "open(chemin, drapeaux)   close(fd)",
-                  "ouvrir un fichier ; fermer un descripteur"
-                ]
-              ]
-            }
-          },
-          {
-            "title": "Annexe — Protections de la mémoire",
-            "table": {
-              "headers": [
-                "Protection",
-                "Effet"
-              ],
-              "rows": [
-                [
-                  "ASLR",
-                  "les adresses de la pile, du tas et des bibliothèques changent à chaque exécution"
-                ],
-                [
-                  "pile non exécutable (bit NX)",
-                  "aucune instruction placée sur la pile ne peut s'exécuter"
-                ],
-                [
-                  "canari de pile",
-                  "valeur placée avant l'adresse de retour et vérifiée à la sortie de la fonction"
-                ]
-              ]
-            }
-          },
-          {
-            "title": "Annexe — Débogueur gdb",
-            "table": {
-              "headers": [
-                "Commande",
-                "Rôle"
-              ],
-              "rows": [
-                [
-                  "p &variable   p $ebp",
-                  "afficher l'adresse d'une variable ; la valeur du registre %ebp"
-                ],
-                [
-                  "info frame",
-                  "décrire le cadre d'appel courant (saved eip = adresse de retour)"
-                ]
-              ]
-            }
-          },
-          {
-            "title": "Annexe — Fonctions C et appels système (fichiers, mémoire)",
-            "table": {
-              "headers": [
-                "Appel",
-                "Rôle"
-              ],
-              "rows": [
-                [
-                  "printf(\"%d %s %x\", …)",
-                  "affichage : entier, chaîne, hexadécimal"
-                ],
-                [
-                  "access(chemin, mode)",
-                  "tester un droit d'accès avec l'identité réelle (RUID)"
-                ],
-                [
-                  "open(chemin, O_CREAT | O_EXCL | O_WRONLY, mode)",
-                  "créer le fichier ; échoue s'il existe déjà (atomique)"
-                ],
-                [
-                  "mmap(…, MAP_PRIVATE, f, 0)",
-                  "mappage privé : une écriture va dans une copie (copie sur écriture)"
-                ],
-                [
-                  "mmap(…, MAP_SHARED, f, 0)",
-                  "mappage partagé : une écriture est reportée dans le fichier"
-                ]
-              ]
-            }
-          },
-          {
-            "title": "Annexe — En-têtes HTTP",
-            "table": {
-              "headers": [
-                "En-tête",
-                "Rôle"
-              ],
-              "rows": [
-                [
-                  "Set-Cookie: nom=valeur; SameSite=Strict|Lax; Secure; HttpOnly",
-                  "le serveur dépose un témoin"
-                ],
-                [
-                  "Cookie: nom=valeur",
-                  "le navigateur renvoie le témoin"
-                ],
-                [
-                  "Referer   Origin",
-                  "page ou origine d'où part la requête"
-                ],
-                [
-                  "Access-Control-Allow-Origin: origine",
-                  "CORS : origine autorisée à lire la réponse"
-                ],
-                [
-                  "Content-Security-Policy: default-src … ; script-src … 'nonce-…' ; frame-ancestors …",
-                  "sources autorisées ; parents autorisés à encadrer la page"
-                ],
-                [
-                  "X-Frame-Options: DENY | SAMEORIGIN",
-                  "anti-encadrement (ancien en-tête)"
-                ]
-              ]
-            }
-          },
-          {
-            "title": "Annexe — SQL et mysqli (PHP)",
-            "table": {
-              "headers": [
-                "Syntaxe",
-                "Rôle"
-              ],
-              "rows": [
-                [
-                  "SELECT col FROM table WHERE condition",
-                  "lire des lignes"
-                ],
-                [
-                  "UPDATE table SET col=valeur WHERE condition",
-                  "modifier des lignes"
-                ],
-                [
-                  "#   -- (suivi d'un espace)   /* … */",
-                  "commentaires"
-                ],
-                [
-                  "$stmt = $conn->prepare(\"… WHERE a = ? AND b = ?\")",
-                  "instruction préparée : le code d'abord"
-                ],
-                [
-                  "$stmt->bind_param(\"ss\", $a, $b)   $stmt->execute()",
-                  "liaison des valeurs (s = chaîne, i = entier) ; exécution"
-                ]
-              ]
-            }
-          },
-          {
-            "title": "Annexe — SPARK / Ada",
-            "table": {
-              "headers": [
-                "Syntaxe",
-                "Signification"
-              ],
-              "rows": [
-                [
-                  "S'Length   S'Range   S (I)",
-                  "longueur, intervalle des indices, caractère d'indice I"
-                ],
-                [
-                  "C in 'A'..'Z' | '0'..'9'",
-                  "appartenance à un ensemble de caractères"
-                ],
-                [
-                  "for all I in S'Range => P (S (I))",
-                  "quantificateur universel"
-                ],
-                [
-                  "with Post => …   with Global => null",
-                  "postcondition ; aucune variable globale utilisée"
-                ]
-              ]
-            }
-          }
-        ]
-      },
       "questions": [
         {
           "id": "ceg4799_examen2_q01",

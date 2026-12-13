@@ -318,9 +318,10 @@
   const figureBlock = q => q.figure ? `<figure class="question-figure" translate="no"><img src="${esc(q.figure.src)}" alt="${esc(q.figure.alt || "")}"></figure>` : "";
 
   // Cheat sheet handed out with an exam. It lives outside #app so it stays open, scrolled where
-  // the student left it, while the question re-renders on every click.
+  // the student left it, while the question re-renders on every click. A chapter's own sheet wins;
+  // otherwise the course's sheet, if any, is offered in every chapter.
   let cheatSheetOpen = false;
-  const cheatSheetFor = () => session ? chaptersOf(session.course)[session.chapter]?.cheatSheet : null;
+  const cheatSheetFor = () => session ? (chaptersOf(session.course)[session.chapter]?.cheatSheet ?? course(session.course)?.cheatSheet ?? null) : null;
   function cheatSheetHtml(sheet) {
     const section = sec => {
       const body = sec.table
